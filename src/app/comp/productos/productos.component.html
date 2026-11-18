@@ -1,0 +1,385 @@
+<div class="contenedor">
+
+
+  @if (error) {
+    <div class="error">{{ error }}</div>
+  }
+  @if (aviso) {
+    <div class="aviso">{{ aviso }}</div>
+  }
+
+  <div class="prodwrap">
+    <aside class="rail tarjeta" aria-label="Categorías">
+      <h3>Categorías</h3>
+      <p class="leg"><span class="dot"></span> Hay productos sin stock</p>
+      <button class="ri" [class.on]="categoria === ''" [style.--cc]="todas" (click)="elegirCategoria('')">
+        <span>Todas</span><small>{{ totalCoinciden }}</small>
+      </button>
+      @for (c of conteos; track c.tipo; let i = $index) {
+        <button class="ri" [class.on]="categoria === c.tipo" [style.--cc]="colorCat(i)" (click)="elegirCategoria(c.tipo)">
+          <span>{{ c.tipo }}</span>
+          <small>@if (c.sinStock) {<span class="dot" role="img" aria-label="hay productos sin stock"></span>}{{ c.fichas }}</small>
+        </button>
+      }
+    </aside>
+    <section class="pcol">
+      <input [(ngModel)]="texto" name="texto" (ngModelChange)="alBuscar()" placeholder="Buscar por código, nombre o talla">
+      <select class="mob" [(ngModel)]="categoria" (ngModelChange)="elegirCategoria(categoria)" aria-label="Categoría">
+        <option value="">Todas las categorías</option>
+        @for (c of categorias; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+      <div class="tools2">
+        <div class="seg2" role="group" aria-label="Vista">
+          <button [class.on]="vista === 'precios'" (click)="cambiarVista('precios')">Precios</button>
+          <button [class.on]="vista === 'costos'" (click)="cambiarVista('costos')">Costos y ganancias</button>
+          <button [class.on]="vista === 'tarjetas'" (click)="cambiarVista('tarjetas')">Tarjetas</button>
+        </div>
+        <button class="sw" role="switch" [attr.aria-checked]="soloSinStock" (click)="alternarSinStock()"><i></i>Solo sin stock</button>
+        <button class="sw" role="switch" [attr.aria-checked]="soloSinPrecio" (click)="alternarSinPrecio()"><i></i>Solo sin precio</button>
+        @if (categoria && exigeTalla) {
+          <button class="act" (click)="abrirPreciosPrenda()">Poner precios de esta prenda</button>
+        }
+      </div>
+      <button class="chip accion" (click)="nuevaFicha()">+ Producto</button>
+      @if (esAdmin) {
+        <button class="chip accion" (click)="abrirImport()">Cargar Excel</button>
+      }
+
+  @if (mostrandoFormulario) {
+    <div class="tarjeta">
+      <h2>{{ editandoId ? 'Editar producto' : 'Nuevo producto' }}</h2>
+      <label>Categoría (primero)
+        <select [(ngModel)]="catSel" name="catSel" (ngModelChange)="elegirCategoriaForm()">
+          <option value="">Elige…</option>
+          @for (c of categorias; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+          <option value="__NUEVA__">+ Nueva categoría…</option>
+        </select>
+      </label>
+      @if (catSel === '__NUEVA__') {
+        <label>Nueva categoría
+          <input [(ngModel)]="nuevaCat" name="nuevaCat" (ngModelChange)="nuevaCatCambio()" placeholder="Escribe el nombre exacto">
+        </label>
+      }
+      @if (!editandoId && catSel === '__NUEVA__' && prefijoSerie) {
+        <label>Prefijo de la serie (editable)
+          <input [(ngModel)]="prefijoSerie" name="prefijoSerie" (ngModelChange)="prefijoCambio()" placeholder="PC">
+        </label>
+      }
+      <label>Código (se propone solo)
+        <input [(ngModel)]="form.codigo" name="codigo" [placeholder]="catSel === '__NUEVA__' ? 'Se sugiere al escribir la categoría' : 'Se propone al elegir categoría'">
+      </label>
+      @if (serieInfo && !editandoId) {
+        <p class="mute">{{ serieInfo }}</p>
+      }
+      <label>Nombre
+        <input [(ngModel)]="form.nombre" name="nombre" placeholder="Chompa">
+      </label>
+      @if (exigeTalla) {
+        <label>Talla
+          <input [(ngModel)]="form.talla" name="talla" placeholder="8">
+        </label>
+      } @else {
+        <label>Descripción
+          <input [(ngModel)]="form.detalle" name="detalle" placeholder="Material, modelo…">
+        </label>
+      }
+      <label>Unidad
+        <select [(ngModel)]="form.unidad" name="unidad">
+          <option value="UND">Unidad</option>
+          <option value="GALON">Galón</option>
+        </select>
+      </label>
+      @if (!editandoId) {
+        <label>Stock inicial <small class="pista">Lo que ya tienes en tienda (0 si es nuevo)</small>
+          <input [(ngModel)]="form.stockInicial" name="stockInicial" type="number" min="0" step="0.01">
+        </label>
+      }
+      <label>Stock mínimo <small class="pista">Avísame cuando baje de esta cantidad</small>
+        <input [(ngModel)]="form.stockMinimo" name="stockMinimo" type="number" min="0" step="0.01">
+      </label>
+      <div class="fila">
+        <button class="grande primario" (click)="guardar()" [disabled]="guardandoFicha">{{ guardandoFicha ? 'Guardando…' : 'Guardar' }}</button>
+        <button class="grande" (click)="mostrandoFormulario = false">Cerrar</button>
+      </div>
+    </div>
+  }
+
+  @if (mostrandoImport) {
+    <div class="tarjeta">
+      <h2>Cargar inventario desde Excel</h2>
+      <p class="mute">Origen: {{ impOrigen === 'UNIFORMES' ? 'Uniformes (hoja Inventario)' : 'Tienda religiosa (Medallas, Vestuario, Accesorios, Imágenes)' }}. Código nuevo crea la ficha; código existente solo ajusta el stock.</p>
+      <label>Archivo .xlsx (máx 10 MB)
+        <input #archivoInput type="file" accept=".xlsx" (change)="elegirArchivo($event)">
+      </label>
+      @if (impError) {
+        <div class="error">{{ impError }}</div>
+      }
+      <div class="fila">
+        <button class="grande primario" (click)="vistaPrevia()" [disabled]="!impArchivo || cargandoImport">{{ cargandoImport ? 'Leyendo…' : 'Ver previa' }}</button>
+        <button class="grande" (click)="cerrarImport()">Cerrar</button>
+      </div>
+      @if (impPrevia) {
+        <p><b>{{ impPrevia.archivo }}</b>: {{ impPrevia.nuevas }} nuevas, {{ ajustesPrevia }} ajustes, {{ impPrevia.sinCambios }} sin cambios, {{ impPrevia.errores }} errores.</p>
+        @if (impPrevia.errores) {
+          <p class="mute">Las filas con error no se cargan.</p>
+          <div class="tarjeta tabla desplaza">
+            <table>
+              <thead><tr><th>Fila</th><th>Código</th><th>Motivo</th></tr></thead>
+              <tbody>
+                @for (it of erroresPrevia; track it.fila) {
+                  <tr>
+                    <td>{{ it.fila }}</td>
+                    <td class="nw"><b>{{ it.codigo || '—' }}</b></td>
+                    <td>{{ it.mensaje }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <div class="fila">
+          <button class="grande primario" (click)="confirmar()" [disabled]="cargandoImport || !cambiosPrevia">{{ cargandoImport ? 'Cargando…' : 'Confirmar carga' }}</button>
+        </div>
+        <div class="tarjeta tabla desplaza">
+          <table>
+            <thead><tr><th>Fila</th><th>Código</th><th>Producto</th><th>Acción</th><th>Detalle</th></tr></thead>
+            <tbody>
+              @for (it of impPrevia.items.slice(0, 15); track it.fila) {
+                <tr>
+                  <td>{{ it.fila }}</td>
+                  <td class="nw"><b>{{ it.codigo }}</b></td>
+                  <td>{{ it.nombre }}</td>
+                  <td class="nw {{ claseAccion(it.accion) }}">{{ textoAccion(it.accion) }}</td>
+                  <td>{{ it.mensaje }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (impPrevia.items.length > 15) {
+          <p class="mute">…y {{ impPrevia.items.length - 15 }} filas más.</p>
+        }
+      }
+      @if (impReporte) {
+        <div class="aviso">Carga terminada: {{ impReporte.creadas }} creadas, {{ impReporte.ajustadas }} ajustadas, {{ impReporte.sinCambios }} sin cambios, {{ impReporte.errores }} errores.</div>
+        @if (impReporte.errores) {
+          <div class="tarjeta tabla desplaza">
+            <table>
+              <thead><tr><th>Fila</th><th>Código</th><th>Error</th></tr></thead>
+              <tbody>
+                @for (it of erroresReporte; track it.fila) {
+                  <tr>
+                    <td>{{ it.fila }}</td>
+                    <td class="nw"><b>{{ it.codigo }}</b></td>
+                    <td>{{ it.mensaje }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <div class="tarjeta resumen" [class.cargando]="resumenCargando">
+    <div><small>Costo total</small><b>{{ resumen ? (resumen.costoTotal | soles) : '—' }}</b></div>
+    <div><small>Valor en stock</small><b>{{ resumen ? (resumen.valorStock | soles) : '—' }}</b></div>
+    <div><small>Ganancia potencial</small><b>{{ resumen ? (resumen.ganancia | soles) : '—' }}</b></div>
+  </div>
+
+  @if (vista === 'precios') {
+    <div class="tarjeta tabla">
+      <table>
+        <thead><tr><th>Código</th><th>Producto</th><th class="der">Stock</th><th class="der">Precio</th></tr></thead>
+        <tbody>
+          @for (p of productos; track p.idProducto) {
+            <tr (click)="abrirFicha(p)">
+              <td class="nw"><b>{{ p.codigo }}</b></td>
+              <td>{{ p.nombre }} {{ p.talla ?? p.detalle ?? '' }}</td>
+              <td class="der {{ (p.stock ?? 0) <= 0 ? 'mal' : '' }}">{{ p.stock }}</td>
+              <td class="der nw">{{ p.precioVenta != null ? (p.precioVenta | soles) : 'sin precio' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (!productos.length) {
+        <p class="mute">No hay productos con ese filtro.</p>
+      }
+    </div>
+  } @else if (vista === 'tarjetas') {
+    <div class="rejilla">
+      @for (p of productos; track p.idProducto) {
+        <button class="cta" (click)="abrirFicha(p)">
+          <span class="cta-cab">
+            <b>{{ p.codigo }}</b>
+            <span class="cta-nom">{{ p.nombre }} {{ p.talla ?? p.detalle ?? '' }}</span>
+          </span>
+          <span class="cta-linea"><span>Stock</span><b class="{{ (p.stock ?? 0) <= 0 ? 'mal' : '' }}">{{ p.stock }}</b></span>
+          <span class="cta-linea"><span>Costo</span><b>{{ p.costoReferencia | soles }}</b></span>
+          <span class="cta-linea"><span>Precio</span><b>{{ p.precioVenta | soles }}</b></span>
+          <span class="cta-par">
+            <span><small>Costo total</small><b>{{ costoTotal(p) | soles }}</b></span>
+            <span><small>Valor en stock</small><b>{{ valorStock(p) | soles }}</b></span>
+          </span>
+          <span class="cta-linea"><span>Ganancia</span><b class="{{ (ganancia(p) ?? 0) < 0 ? 'mal' : '' }}">{{ margenStock(p) | soles }}@if (pctCosto(p) != null) { · {{ pctCosto(p) }}% }</b></span>
+        </button>
+      }
+    </div>
+    @if (!productos.length) {
+      <p class="mute">No hay productos con ese filtro.</p>
+    }
+    <p class="mute">No incluidos: {{ fueraCosto }} sin costo, {{ fueraPrecio }} sin precio, {{ fueraGanancia }} sin ganancia.</p>
+  } @else {
+    <div class="tarjeta tabla desplaza">
+      <table class="costos">
+        <thead><tr><th class="fija">Código</th><th>Producto</th><th>Stock</th><th>Costo</th><th>Precio</th><th>Costo total</th><th>Valor en stock</th><th>Ganancia</th><th>% s/ costo</th></tr></thead>
+        <tbody>
+          @for (p of productos; track p.idProducto) {
+            <tr (click)="abrirFicha(p)">
+              <td class="fija nw"><b>{{ p.codigo }}</b></td>
+              <td class="prod">{{ p.nombre }} {{ p.talla ?? p.detalle ?? '' }}</td>
+              <td>{{ p.stock }}</td>
+              <td class="nw">{{ p.costoReferencia | soles }}</td>
+              <td class="nw">{{ p.precioVenta | soles }}</td>
+              <td class="nw">{{ costoTotal(p) | soles }}</td>
+              <td class="nw">{{ valorStock(p) | soles }}</td>
+              <td class="nw {{ (ganancia(p) ?? 0) < 0 ? 'mal' : '' }}">{{ margenStock(p) | soles }}</td>
+              <td class="nw">{{ pctCosto(p) != null ? pctCosto(p) + '%' : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (!productos.length) {
+        <p class="mute">No hay productos con ese filtro.</p>
+      }
+    </div>
+    <p class="mute">No incluidos: {{ fueraCosto }} sin costo, {{ fueraPrecio }} sin precio, {{ fueraGanancia }} sin ganancia.</p>
+  }
+
+  @if (totalPaginas > 1) {
+    <div class="paginador">
+      <button class="grande" [disabled]="!hayPaginaAnterior" (click)="cambiarPagina(-1)">‹ Anterior</button>
+      <span class="pagina">
+        Página <b>{{ pagina + 1 }}</b> de <b>{{ totalPaginas }}</b>
+        <small>{{ totalCoinciden }} fichas</small>
+      </span>
+      <button class="grande" [disabled]="!hayPaginaSiguiente" (click)="cambiarPagina(1)">Siguiente ›</button>
+    </div>
+  }
+    </section>
+  </div>
+</div>
+
+@if (ficha && !reciboVenta && !reciboCompra) {
+  <app-drawer titulo="{{ ficha.producto.codigo }}" (cerrar)="cerrarFicha()">
+    <p class="mute">{{ ficha.producto.nombre }}</p>
+    <div class="facts">
+      <div><small>Stock</small><b>{{ ficha.producto.stock }} u.</b></div>
+      <div><small>Precio</small><b>{{ ficha.producto.precioVenta != null ? 'S/ ' + ficha.producto.precioVenta : 'sin precio' }}</b></div>
+      <div><small>Costo</small><b>{{ ficha.producto.costoReferencia != null ? 'S/ ' + ficha.producto.costoReferencia : 'sin costo' }}</b></div>
+    </div>
+    <h3>Cambiar precio y costo</h3>
+    <div class="pc-grid">
+      <label>Precio
+        <input [(ngModel)]="nuevoPrecio" name="nuevoPrecio" type="number" min="0" step="0.01">
+      </label>
+      <label>Costo
+        <input [(ngModel)]="nuevoCosto" name="nuevoCosto" type="number" min="0" step="0.01">
+      </label>
+    </div>
+    <p class="ganancia {{ gananciaPrevia.mala ? 'mal' : '' }}">Ganancia: {{ gananciaPrevia.texto }}</p>
+    @if (errorPrecio) {
+      <div class="error">{{ errorPrecio }}</div>
+    }
+    @if (avisoPrecio) {
+      <div class="aviso">{{ avisoPrecio }}</div>
+    }
+    <button class="grande primario" (click)="guardarPrecioCosto()" [disabled]="guardandoPrecio">{{ guardandoPrecio ? 'Guardando…' : 'Guardar' }}</button>
+    <h3>Movimientos</h3>
+    @for (m of ficha.movimientos; track m.idMovimiento) {
+      <button class="mov" (click)="abrirDoc(m)">
+        <span>{{ m.fechaHora }} · {{ m.motivo ?? m.tipo }}</span>
+        <span class="{{ m.tipo === 'SALIDA' ? 'mal' : 'bien' }}">{{ m.tipo === 'SALIDA' ? '−' : '+' }}{{ m.cantidad }} · {{ m.saldoResultante }}</span>
+      </button>
+    }
+    <div class="fila">
+      <a class="boton" [routerLink]="['/kardex', ficha.producto.idProducto]" (click)="cerrarFicha()">Kardex completo</a>
+      <button class="boton" (click)="editarDesdeFicha()">Editar</button>
+      <button class="boton peligro" (click)="eliminarDesdeFicha()">Borrar</button>
+    </div>
+  </app-drawer>
+}
+
+@if (prenda) {
+  <app-drawer titulo="Precios de {{ categoria }}" (cerrar)="cerrarPrenda()">
+    <div class="pc-grid">
+      <label>Mismo precio para todas
+        <input [(ngModel)]="mismoPrecio" name="mismoPrecio" type="number" min="0" step="0.01">
+      </label>
+      <label>Mismo costo para todas
+        <input [(ngModel)]="mismoCosto" name="mismoCosto" type="number" min="0" step="0.01">
+      </label>
+    </div>
+    <button class="grande" (click)="aplicarATodas()">Aplicar a todas</button>
+    <table class="tallas">
+      <thead><tr><th>Talla</th><th>Stock</th><th>Precio</th><th>Costo</th></tr></thead>
+      <tbody>
+        @for (t of prenda; track t.codigo; let i = $index) {
+          <tr [class.mal]="t.precio != null && t.costo != null && t.precio < t.costo">
+            <td><b>{{ t.talla ?? '—' }}</b><br><small>{{ t.codigo }}</small></td>
+            <td>{{ t.stock }}</td>
+            <td><input [(ngModel)]="t.precio" name="pp{{i}}" type="number" min="0" step="0.01"></td>
+            <td><input [(ngModel)]="t.costo" name="cc{{i}}" type="number" min="0" step="0.01"></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (errorPrenda) {
+      <div class="error">{{ errorPrenda }}</div>
+    }
+    @if (avisoPrenda) {
+      <div class="aviso">{{ avisoPrenda }}</div>
+    }
+    <button class="grande primario" (click)="guardarPrenda()" [disabled]="guardandoPrenda">{{ guardandoPrenda ? 'Guardando…' : 'Guardar precios' }}</button>
+  </app-drawer>
+}
+
+@if (reciboVenta) {
+  <app-drawer titulo="Venta N° {{ reciboVenta.idVenta }}" (cerrar)="reciboVenta = null">
+    <p class="mute">{{ reciboVenta.fechaHora | fechaCorta }}</p>
+    <table class="doct">
+      <thead><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Subtotal</th></tr></thead>
+      <tbody>
+        @for (m of reciboVenta.lineas; track m.idMovimiento) {
+          <tr><td><b>{{ m.codigoProducto }}</b><br><small>{{ m.nombreProducto }} {{ m.tallaProducto ?? '' }}</small></td>
+          <td class="r">{{ m.cantidad }}</td><td class="r">{{ m.precioUnitario | soles }}</td>
+          <td class="r">{{ (m.precioUnitario != null ? m.cantidad * m.precioUnitario : null) | soles }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <div class="total">Total: {{ reciboVenta.total | soles }}</div>
+    <div class="total">Ganancia: {{ gananciaLineas(reciboVenta.lineas) }}</div>
+  </app-drawer>
+}
+
+@if (reciboCompra) {
+  <app-drawer titulo="Compra N° {{ reciboCompra.idCompra }}" (cerrar)="reciboCompra = null">
+    <p class="mute">{{ reciboCompra.fechaHora | fechaCorta }}</p>
+    <table class="doct">
+      <thead><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Costo</th><th class="r">Subtotal</th></tr></thead>
+      <tbody>
+        @for (m of reciboCompra.lineas; track m.idMovimiento) {
+          <tr><td><b>{{ m.codigoProducto }}</b><br><small>{{ m.nombreProducto }} {{ m.tallaProducto ?? '' }}</small></td>
+          <td class="r">{{ m.cantidad }}</td><td class="r">{{ m.costoUnitario | soles }}</td>
+          <td class="r">{{ (m.costoUnitario != null ? m.cantidad * m.costoUnitario : null) | soles }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <div class="total">Total: {{ reciboCompra.total | soles }}</div>
+  </app-drawer>
+}
