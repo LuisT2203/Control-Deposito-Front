@@ -12,5 +12,5 @@ RUN sed -i "s|__API_URL__|${API_URL}|g" src/environments/environment.production.
 # Etapa 2: Nginx solo para servir estáticos + cabeceras de seguridad
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/inventario-web/browser /usr/share/nginx/html
+COPY --from=build /app/dist/deposito-web/browser /usr/share/nginx/html
 EXPOSE 80

@@ -13,7 +13,7 @@ function esAuth(url: string): boolean {
 }
 
 function sinSesion(status: number): boolean {
-  return status === 401 || status === 403;
+  return status === 401;
 }
 
 function conToken(req: HttpRequest<unknown>, token: string): HttpRequest<unknown> {

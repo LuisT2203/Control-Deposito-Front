@@ -1,80 +1,196 @@
 :root {
-  --bg: #f1f3f6;
-  --card: #fff;
-  --ink: #1b2430;
-  --mute: #5d6b7c;
-  --line: #dde2e8;
-  --acc: #f2a20c;
-  --onacc: #1b2430;
-  --sel: #1b2430;
-  --onsel: #fff;
-  --ok: #157347;
-  --warn: #a65f00;
-  --bad: #b3261e;
-  --tint: #fff4dc;
-  --azul-noche: #14213d;
-  --azul-noche-2: #1e2c5c;
-  --noche-ink: #eaf0ff;
-  --noche-mute: #9fb0d8;
-  --pastel-inicio: #cfe3ff;
-  --pastel-vender: #cdefd9;
-  --pastel-comprar: #fff0b8;
-  --pastel-cambios: #ffd3e1;
-  --pastel-productos: #e0d6ff;
-  --pastel-kardex: #ffddc2;
-  --pastel-inicio-suave: #cfe3ff2e;
-  --pastel-vender-suave: #cdefd92e;
-  --pastel-comprar-suave: #fff0b82e;
-  --pastel-cambios-suave: #ffd3e12e;
-  --pastel-productos-suave: #e0d6ff2e;
-  --pastel-kardex-suave: #ffddc22e;
-  --todas: #e7ecf5;
-  --banner: #e6ebf2;
-  --tacc: #f2a20c;
+  --papel: #f7f5f0;
+  --tarjeta: #ffffff;
+  --tinta: #1f2a24;
+  --suave: #5c6b62;
+  --linea: #dfe3dc;
+  --verde: #0f6b4f;
+  --verde-oscuro: #0a4d38;
+  --verde-tenue: #e7f2ec;
+  --ambar: #b45309;
+  --rojo: #a32a1f;
+
+  /* Aliases que todavía usan las pantallas heredadas. */
+  --bg: var(--papel);
+  --card: var(--tarjeta);
+  --ink: var(--tinta);
+  --mute: var(--suave);
+  --line: var(--linea);
+  --acc: var(--verde);
+  --onacc: #ffffff;
+  --sel: var(--tinta);
+  --onsel: #ffffff;
+  --ok: var(--verde);
+  --warn: var(--ambar);
+  --bad: var(--rojo);
+  --banner: var(--verde-tenue);
+  --azul-noche: var(--verde-oscuro);
 }
-body[data-tienda="RELIGIOSOS"] {
-  --bg: #f2f6ff;
-  --banner: #dce8ff;
-  --tacc: #c9a24b;
-  --tb: #dce8ff;
-  --ta: #c7daff;
+
+* {
+  box-sizing: border-box;
 }
-body[data-tienda="UNIFORMES"] {
-  --bg: #fff8ec;
-  --banner: #d6f2e2;
-  --tacc: #f28b6e;
-  --tb: #d6f2e2;
-  --ta: #bfe8d1;
+
+html,
+body {
+  height: 100%;
 }
-* { box-sizing: border-box; }
-html, body { height: 100%; }
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.4 "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 16px/1.45 "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; min-height: 48px; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
-.noche {
-  min-height: 100vh;
-  background:
-    radial-gradient(2px 2px at 12% 18%, #fff 60%, transparent 61%),
-    radial-gradient(2px 2px at 78% 8%, #fff 60%, transparent 61%),
-    radial-gradient(3px 3px at 88% 62%, #cdd8ff 60%, transparent 61%),
-    radial-gradient(2px 2px at 64% 88%, #fff 60%, transparent 61%),
-    radial-gradient(2px 2px at 32% 74%, #cdd8ff 60%, transparent 61%),
-    radial-gradient(3px 3px at 8% 52%, #fff 60%, transparent 61%),
-    radial-gradient(2px 2px at 45% 32%, #fff 60%, transparent 61%),
-    radial-gradient(2px 2px at 92% 30%, #fff 60%, transparent 61%),
-    radial-gradient(340px 340px at 85% 110%, #24377a 0%, transparent 70%),
-    radial-gradient(420px 420px at 8% -10%, #24377a 0%, transparent 70%),
-    linear-gradient(180deg, var(--azul-noche-2), var(--azul-noche));
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+
+button {
+  cursor: pointer;
+  min-height: 44px;
 }
-@media (max-width: 560px) {
-  .contenedor { padding-left: 12px; padding-right: 12px; }
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+p {
+  overflow-wrap: anywhere;
+}
+
+.pantalla {
+  display: grid;
+  gap: 4px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cabecera h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.ayuda {
+  margin: 4px 0 0;
+  max-width: 68ch;
+  color: var(--suave);
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+input,
+select {
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+
+input[type="checkbox"] {
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  accent-color: var(--verde);
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.primario,
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.primario {
+  border: 1px solid var(--verde);
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.primario:hover {
+  background: var(--verde-oscuro);
+  border-color: var(--verde-oscuro);
+}
+
+.secundario {
+  border: 1px solid var(--linea);
+  background: var(--tarjeta);
+}
+
+.secundario:hover {
+  border-color: var(--suave);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tarjeta {
+  padding: 18px 20px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+}
+
+.error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rojo);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: #fbf1ef;
+  color: var(--rojo);
+  font-weight: 700;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

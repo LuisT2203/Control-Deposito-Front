@@ -1,34 +1,50 @@
-<div class="contenedor">
-
-  @if (error) {
-    <div class="error">{{ error }}</div>
-  }
-  <div class="stats">
-    <div class="tarjeta stat">
-      <span class="mute">Ventas de hoy</span>
-      <b>{{ totalHoy | soles }}</b>
-      <small class="mute">{{ ventasHoy }} {{ ventasHoy === 1 ? 'venta' : 'ventas' }}</small>
-    </div>
-    <div class="tarjeta stat">
-      <span class="mute">Por reponer</span>
-      <b>{{ totalFaltantes }}</b>
-      <small class="mute">fichas en cero o bajo mínimo</small>
-    </div>
-  </div>
-  <h2>Por reponer</h2>
-  @if (faltantes.length) {
-    <div class="tarjeta lista">
-      @for (p of faltantes; track p.idProducto) {
-        <a class="row" [routerLink]="['/kardex', p.idProducto]">
-          <span>{{ p.codigo }} · {{ p.nombre }}</span>
-          <span class="cero">{{ p.stock }} {{ p.unidad }}</span>
-        </a>
+<section class="pantalla">
+  <header class="saludo">
+    <p class="eyebrow">{{ fecha }}</p>
+    <h1>Buen día, {{ nombre }}</h1>
+    <p class="ayuda">
+      Entraste como <strong>{{ admin ? 'administradora' : 'usuaria' }}</strong>.
+      @if (admin) {
+        Registrás ingresos, ajustes y cierres.
+      } @else {
+        Registrás entregas, devoluciones y bajas.
       }
-    </div>
-    @if (totalFaltantes > faltantes.length) {
-      <p class="mute">y {{ totalFaltantes - faltantes.length }} más. Míralos en <a [routerLink]="['/productos', idLocal]">Productos</a> con "Solo sin stock".</p>
+    </p>
+  </header>
+
+  <div class="tiles">
+    <a class="tile" routerLink="/productos">
+      <span class="icono" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>
+        </svg>
+      </span>
+      <span class="rotulo">Productos</span>
+      <span class="numero">{{ productos }}</span>
+      <span class="meta">activos en el catálogo</span>
+    </a>
+
+    @if (admin) {
+      <a class="tile" routerLink="/usuarios">
+        <span class="icono" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        <span class="rotulo">Usuarios</span>
+        <span class="numero">{{ usuarios }}</span>
+        <span class="meta">personas con acceso</span>
+      </a>
     }
-  } @else {
-    <p class="mute">Todo tiene stock.</p>
-  }
-</div>
+  </div>
+
+  <aside class="nota">
+    <h2>Cómo funciona</h2>
+    <p>
+      El saldo no se guarda: se calcula sumando los movimientos. Por eso nunca queda desactualizado.
+      Las entregas descuentan del lote que vence primero.
+    </p>
+  </aside>
+</section>

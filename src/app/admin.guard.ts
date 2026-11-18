@@ -8,6 +8,6 @@ export const adminGuard: CanActivateFn = () => {
   if (auth.isLoggedIn() && auth.esAdmin()) {
     return true;
   }
-  router.navigate(['/locales']);
+  router.navigate(['/inicio']);
   return false;
 };

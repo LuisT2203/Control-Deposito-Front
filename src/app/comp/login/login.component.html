@@ -1,20 +1,38 @@
-<div class="pantalla noche">
-  <app-fondo-estrellas></app-fondo-estrellas>
+<div class="fondo">
   <div class="tarjeta">
-    <div class="marca">Inicio de Sesion</div>
-    <h1>Bienvenida</h1>
-    <p class="ayuda">Escribe tu usuario y clave para abrir las tiendas.</p>
-    <label>Usuario
-      <input [(ngModel)]="usuario" name="usuario" autocomplete="username" placeholder="Escribe tu usuario">
-    </label>
-    <label>Clave
-      <input [(ngModel)]="clave" name="clave" type="password" autocomplete="current-password" placeholder="Escribe tu clave">
-    </label>
-    @if (error) {
-      <div class="error">{{ error }}</div>
-    }
-    <button class="grande primario" (click)="entrar()" [disabled]="cargando">
-      {{ cargando ? 'Entrando…' : 'Entrar' }}
-    </button>
+    <div class="marca">
+      <span class="logo" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8l9-5 9 5v11H3zM3 8h18M12 3v16M7 12h10"/>
+        </svg>
+      </span>
+      <span>
+        <strong>Depósito de limpieza</strong>
+        <small>Colegio</small>
+      </span>
+    </div>
+
+    <h1>Entrar</h1>
+    <p class="ayuda">Escribí tu usuario y clave.</p>
+
+    <form (ngSubmit)="entrar()">
+      <label>Usuario
+        <input [(ngModel)]="usuario" name="usuario" autocomplete="username"
+               placeholder="Escribí tu usuario">
+      </label>
+      <label>Clave
+        <input [(ngModel)]="clave" name="clave" type="password" autocomplete="current-password"
+               placeholder="Escribí tu clave">
+      </label>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <button class="primario grande" type="submit" [disabled]="cargando">
+        {{ cargando ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
   </div>
 </div>
