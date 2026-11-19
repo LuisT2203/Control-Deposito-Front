@@ -118,6 +118,44 @@
                           @if (m.fechaVencimiento) { · vence {{ m.fechaVencimiento }} }
                           · costo {{ m.costoUnitario | number:'1.2-2' }}
                         </span>
+
+                        @if ((m.cantidadDisponible ?? m.cantidad) > 0) {
+                          <button class="secundario devolver" type="button"
+                                  (click)="abrirDevolucion(m.idMovimiento)">
+                            {{ devolviendo === m.idMovimiento ? 'Cancelar' : 'Devolver' }}
+                          </button>
+                        } @else {
+                          <span class="meta devuelto">Devuelto por completo</span>
+                        }
+
+                        @if (devolviendo === m.idMovimiento) {
+                          <form class="devolucion" (ngSubmit)="guardarDevolucion(m)">
+                            <div class="fila-dev">
+                              <label>Cantidad
+                                <input [(ngModel)]="devuelve.cantidad" [name]="'cantidadDev' + m.idMovimiento"
+                                       type="number" min="0.01" [max]="m.cantidadDisponible ?? m.cantidad"
+                                       step="0.01" inputmode="decimal">
+                              </label>
+                              <label>Observación
+                                <input [(ngModel)]="devuelve.observacion" [name]="'obsDev' + m.idMovimiento"
+                                       maxlength="255" placeholder="Vuelve el que sobró">
+                              </label>
+                            </div>
+                            <label class="casilla">
+                              <input [(ngModel)]="devuelve.descartar" [name]="'descDev' + m.idMovimiento"
+                                     type="checkbox">
+                              Está roto: devolver y descartar
+                            </label>
+                            <p class="meta">
+                              Quedan {{ m.cantidadDisponible ?? m.cantidad }} sin devolver.
+                            </p>
+                            <div class="acciones">
+                              <button class="primario" type="submit" [disabled]="guardandoDevolucion">
+                                {{ guardandoDevolucion ? 'Registrando…' : 'Registrar devolución' }}
+                              </button>
+                            </div>
+                          </form>
+                        }
                       </li>
                     }
                   </ul>

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './admin.guard';
 import { authGuard } from './auth.guard';
 import { AreasComponent } from './comp/areas/areas.component';
+import { BajasComponent } from './comp/bajas/bajas.component';
 import { EntregaComponent } from './comp/entrega/entrega.component';
 import { EntregasComponent } from './comp/entregas/entregas.component';
 import { IngresoComponent } from './comp/ingreso/ingreso.component';
@@ -21,6 +22,7 @@ export const routes: Routes = [
   { path: 'areas', component: AreasComponent, canActivate: [authGuard] },
   { path: 'entregas', component: EntregasComponent, canActivate: [authGuard] },
   { path: 'entregas/nueva', component: EntregaComponent, canActivate: [authGuard] },
+  { path: 'bajas', component: BajasComponent, canActivate: [authGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'inicio' }
 ];

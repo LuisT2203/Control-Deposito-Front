@@ -26,6 +26,10 @@ export interface MovimientoEntrega {
   idLote: number;
   costoUnitario: number;
   fechaVencimiento?: string | null;
+  /** Lo que ya volvió de esta línea; viene en el detalle (D18). */
+  cantidadDevuelta?: number | null;
+  /** Lo que todavía se puede devolver (RN25). */
+  cantidadDisponible?: number | null;
 }
 
 export interface Entrega {

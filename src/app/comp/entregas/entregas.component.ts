@@ -4,14 +4,22 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Area } from '../../model/area';
-import { Entrega, EntregaResumen, FiltroEntregas, TotalEntrega } from '../../model/entrega';
+import { Entrega, EntregaResumen, FiltroEntregas, MovimientoEntrega, TotalEntrega } from '../../model/entrega';
 import { Persona } from '../../model/persona';
 import { Producto } from '../../model/producto';
 import { AreaService } from '../../service/area.service';
 import { EntregaService } from '../../service/entrega.service';
+import { MovimientoEspecialService } from '../../service/movimiento-especial.service';
 import { PersonaService } from '../../service/persona.service';
 import { ProductoService } from '../../service/producto.service';
+import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
+
+interface DevuelveForm {
+  cantidad: number | null;
+  observacion: string;
+  descartar: boolean;
+}
 
 /**
  * Historial de entregas (RF21, ECUS-17). Es la pantalla que responde «qué se le
@@ -37,6 +45,11 @@ export class EntregasComponent implements OnInit {
   seleccionada: number | null = null;
   detalle: Entrega | null = null;
 
+  /** Línea de la que se está devolviendo algo, si hay una abierta. */
+  devolviendo: number | null = null;
+  devuelve: DevuelveForm = this.devuelveVacio();
+  guardandoDevolucion = false;
+
   cargando = false;
   cargandoDetalle = false;
   error = '';
@@ -45,7 +58,9 @@ export class EntregasComponent implements OnInit {
     private personasService: PersonaService,
     private areasService: AreaService,
     private productosService: ProductoService,
-    private entregaService: EntregaService
+    private entregaService: EntregaService,
+    private movimientoEspecial: MovimientoEspecialService,
+    private toast: ToastService
   ) { }
 
   ngOnInit(): void {
@@ -96,9 +111,80 @@ export class EntregasComponent implements OnInit {
       return;
     }
     this.seleccionada = entrega.idEntrega;
+    this.devolviendo = null;
     this.detalle = null;
+    this.recargarDetalle(entrega.idEntrega);
+  }
+
+  abrirDevolucion(idMovimiento: number): void {
+    if (this.devolviendo === idMovimiento) {
+      this.cancelarDevolucion();
+      return;
+    }
+    this.devolviendo = idMovimiento;
+    this.devuelve = this.devuelveVacio();
+    this.devuelve.cantidad = 1;
+  }
+
+  cancelarDevolucion(): void {
+    this.devolviendo = null;
+    this.devuelve = this.devuelveVacio();
+  }
+
+  /**
+   * Devolver suma al lote de origen y exige observación (RN25). Si el producto
+   * está roto, la misma acción lo devuelve y lo descarta (D39).
+   */
+  guardarDevolucion(linea: MovimientoEntrega): void {
+    if (this.guardandoDevolucion) {
+      return;
+    }
+    const observacion = this.devuelve.observacion.trim();
+    if (!observacion) {
+      this.error = 'La devolución necesita una observación.';
+      return;
+    }
+    const cantidad = Number(this.devuelve.cantidad);
+    if (!cantidad || cantidad <= 0) {
+      this.error = 'Indicá cuánto vuelve al depósito.';
+      return;
+    }
+    const disponible = linea.cantidadDisponible ?? linea.cantidad;
+    if (cantidad > disponible) {
+      this.error = `De ${linea.producto} quedan ${disponible} sin devolver.`;
+      return;
+    }
+
+    this.guardandoDevolucion = true;
+    this.error = '';
+    this.movimientoEspecial.devolver({
+      idMovimientoOrigen: linea.idMovimiento,
+      cantidad,
+      observacion,
+      descartar: this.devuelve.descartar
+    }).subscribe({
+      next: (resultado) => {
+        this.guardandoDevolucion = false;
+        this.devolviendo = null;
+        this.devuelve = this.devuelveVacio();
+        this.toast.mostrar(resultado.idMovimientoBaja
+          ? 'Devuelto y descartado'
+          : 'Devolución registrada');
+        if (this.seleccionada) {
+          this.recargarDetalle(this.seleccionada);
+        }
+        this.cargarTotales();
+      },
+      error: (e) => {
+        this.guardandoDevolucion = false;
+        this.error = mensajeError(e, 'No se pudo registrar la devolución.');
+      }
+    });
+  }
+
+  private recargarDetalle(id: number): void {
     this.cargandoDetalle = true;
-    this.entregaService.detalle(entrega.idEntrega).subscribe({
+    this.entregaService.detalle(id).subscribe({
       next: (detalle) => {
         this.detalle = detalle;
         this.cargandoDetalle = false;
@@ -108,6 +194,16 @@ export class EntregasComponent implements OnInit {
         this.error = mensajeError(e, 'No se pudo abrir la entrega.');
       }
     });
+  }
+
+  private cargarTotales(): void {
+    this.entregaService.totales(this.filtro).subscribe({
+      next: (totales) => this.totales = totales
+    });
+  }
+
+  private devuelveVacio(): DevuelveForm {
+    return { cantidad: null, observacion: '', descartar: false };
   }
 
   etiquetaFecha(fecha: string): string {
