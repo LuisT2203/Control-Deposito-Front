@@ -32,9 +32,41 @@ export interface Entrega {
   idEntrega?: number;
   fecha?: string;
   usuario?: string;
+  /** Quien recibe: clave del catálogo de personal (D43). */
+  idPersona?: number;
+  /** Nombre de quien recibe, solo de lectura. */
   receptor?: string;
   observacion?: string | null;
   lineas?: LineaEntrega[];
   movimientos?: MovimientoEntrega[];
   creadoEn?: string;
+}
+
+/** Una fila del historial: la cabecera con cuántas líneas y destinos tiene. */
+export interface EntregaResumen {
+  idEntrega: number;
+  fecha: string;
+  idPersona: number;
+  receptor: string;
+  usuario: string;
+  observacion?: string | null;
+  cantidadLineas: number;
+  cantidadDestinos: number;
+}
+
+/** Cuánto se entregó de un producto con el filtro elegido. */
+export interface TotalEntrega {
+  idProducto: number;
+  producto: string;
+  unidad: string;
+  cantidad: number;
+  costo: number;
+}
+
+export interface FiltroEntregas {
+  desde?: string | null;
+  hasta?: string | null;
+  idPersona?: number | null;
+  idArea?: number | null;
+  idProducto?: number | null;
 }

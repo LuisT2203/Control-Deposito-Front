@@ -2,11 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Area, TipoArea } from '../../model/area';
 import { Producto } from '../../model/producto';
-import { Responsable } from '../../model/responsable';
+import { Persona } from '../../model/persona';
 import { AreaService } from '../../service/area.service';
 import { AuthService } from '../../service/auth.service';
 import { ProductoService } from '../../service/producto.service';
-import { ResponsableService } from '../../service/responsable.service';
+import { PersonaService } from '../../service/persona.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
 
@@ -27,7 +27,7 @@ const TIPOS: { valor: TipoArea; etiqueta: string }[] = [
 })
 export class AreasComponent implements OnInit {
   areas: Area[] = [];
-  responsables: Responsable[] = [];
+  personas: Persona[] = [];
   productos: Producto[] = [];
   tipos = TIPOS;
 
@@ -41,16 +41,16 @@ export class AreasComponent implements OnInit {
 
   form = this.formVacio();
 
-  nuevoResponsable = '';
-  guardandoResponsable = false;
-  errorResponsable = '';
-  editandoResponsable: Responsable | null = null;
-  nombreResponsable = '';
+  nuevaPersona = '';
+  guardandoPersona = false;
+  errorPersona = '';
+  editandoPersona: Persona | null = null;
+  nombrePersona = '';
 
   constructor(
     public auth: AuthService,
     private areasService: AreaService,
-    private responsablesService: ResponsableService,
+    private personasService: PersonaService,
     private productosService: ProductoService,
     private toast: ToastService
   ) { }
@@ -69,23 +69,23 @@ export class AreasComponent implements OnInit {
         return true;
       }
       return a.nombre.toLowerCase().includes(texto)
-        || (a.responsable ?? '').toLowerCase().includes(texto)
+        || (a.persona ?? '').toLowerCase().includes(texto)
         || (a.numero ?? '').toLowerCase().includes(texto);
     });
   }
 
-  get responsablesActivos(): Responsable[] {
-    return this.responsables.filter(r => r.activo);
+  get personasActivas(): Persona[] {
+    return this.personas.filter(p => p.activo);
   }
 
   /**
-   * Para el formulario: los activos y, si se está editando un área cuyo
-   * responsable quedó inactivo, también ese, para no perderlo al guardar.
+   * Para el formulario: los activos y, si se está editando un área cuya
+   * persona a cargo quedó inactiva, también esa, para no perderla al guardar.
    */
-  get responsablesDisponibles(): Responsable[] {
-    const activos = this.responsables.filter(r => r.activo);
+  get personasDisponibles(): Persona[] {
+    const activos = this.personas.filter(p => p.activo);
     const actual = this.editando
-      ? this.responsables.find(r => r.idResponsable === this.editando?.idResponsable)
+      ? this.personas.find(p => p.idPersona === this.editando?.idPersona)
       : undefined;
     return actual && !actual.activo ? [...activos, actual] : activos;
   }
@@ -111,8 +111,8 @@ export class AreasComponent implements OnInit {
   }
 
   cargarCatalogos(): void {
-    this.responsablesService.listar(true).subscribe({
-      next: (lista) => this.responsables = lista,
+    this.personasService.listar(true).subscribe({
+      next: (lista) => this.personas = lista,
       error: () => undefined
     });
     this.productosService.listar(false).subscribe({
@@ -124,7 +124,7 @@ export class AreasComponent implements OnInit {
   nuevo(): void {
     this.editando = null;
     this.form = this.formVacio();
-    this.form.idResponsable = this.responsablesActivos[0]?.idResponsable ?? 0;
+    this.form.idPersona = this.personasActivas[0]?.idPersona ?? 0;
     this.formAbierto = true;
     this.error = '';
   }
@@ -135,7 +135,7 @@ export class AreasComponent implements OnInit {
       nombre: area.nombre,
       tipo: area.tipo,
       numero: area.numero ?? '',
-      idResponsable: area.idResponsable,
+      idPersona: area.idPersona,
       idsProductos: [...area.idsProductos]
     };
     this.formAbierto = true;
@@ -167,8 +167,8 @@ export class AreasComponent implements OnInit {
       this.error = 'El nombre del área es obligatorio.';
       return;
     }
-    if (!this.form.idResponsable) {
-      this.error = 'Elegí un responsable.';
+    if (!this.form.idPersona) {
+      this.error = 'Elegí quién tiene el área a cargo.';
       return;
     }
     this.guardando = true;
@@ -177,7 +177,7 @@ export class AreasComponent implements OnInit {
       nombre,
       tipo: this.form.tipo,
       numero: this.form.numero.trim() || null,
-      idResponsable: Number(this.form.idResponsable),
+      idPersona: Number(this.form.idPersona),
       idsProductos: [...this.form.idsProductos],
       activo: true
     };
@@ -226,66 +226,66 @@ export class AreasComponent implements OnInit {
       .filter((nombre): nombre is string => !!nombre);
   }
 
-  agregarResponsable(): void {
-    const nombre = this.nuevoResponsable.trim();
-    if (!nombre || this.guardandoResponsable) {
+  agregarPersona(): void {
+    const nombre = this.nuevaPersona.trim();
+    if (!nombre || this.guardandoPersona) {
       return;
     }
-    this.guardandoResponsable = true;
-    this.errorResponsable = '';
-    this.responsablesService.crear(nombre).subscribe({
+    this.guardandoPersona = true;
+    this.errorPersona = '';
+    this.personasService.crear(nombre).subscribe({
       next: (creado) => {
-        this.guardandoResponsable = false;
-        this.nuevoResponsable = '';
-        this.toast.mostrar(`Responsable ${creado.nombre} agregado`);
+        this.guardandoPersona = false;
+        this.nuevaPersona = '';
+        this.toast.mostrar(`Persona ${creado.nombre} agregada`);
         this.cargarCatalogos();
       },
       error: (e) => {
-        this.guardandoResponsable = false;
-        this.errorResponsable = mensajeError(e, 'No se pudo agregar el responsable.');
+        this.guardandoPersona = false;
+        this.errorPersona = mensajeError(e, 'No se pudo agregar a la persona.');
       }
     });
   }
 
-  empezarEdicionResponsable(responsable: Responsable): void {
-    this.editandoResponsable = responsable;
-    this.nombreResponsable = responsable.nombre;
-    this.errorResponsable = '';
+  empezarEdicionPersona(persona: Persona): void {
+    this.editandoPersona = persona;
+    this.nombrePersona = persona.nombre;
+    this.errorPersona = '';
   }
 
-  cancelarEdicionResponsable(): void {
-    this.editandoResponsable = null;
-    this.nombreResponsable = '';
+  cancelarEdicionPersona(): void {
+    this.editandoPersona = null;
+    this.nombrePersona = '';
   }
 
-  guardarResponsable(): void {
-    const nombre = this.nombreResponsable.trim();
-    if (!this.editandoResponsable || !nombre) {
+  guardarPersona(): void {
+    const nombre = this.nombrePersona.trim();
+    if (!this.editandoPersona || !nombre) {
       return;
     }
-    this.guardandoResponsable = true;
-    this.errorResponsable = '';
-    this.responsablesService.actualizar({ ...this.editandoResponsable, nombre }).subscribe({
+    this.guardandoPersona = true;
+    this.errorPersona = '';
+    this.personasService.actualizar({ ...this.editandoPersona, nombre }).subscribe({
       next: (guardado) => {
-        this.guardandoResponsable = false;
-        this.editandoResponsable = null;
-        this.nombreResponsable = '';
-        this.toast.mostrar(`Responsable ${guardado.nombre} guardado`);
+        this.guardandoPersona = false;
+        this.editandoPersona = null;
+        this.nombrePersona = '';
+        this.toast.mostrar(`Persona ${guardado.nombre} guardada`);
         this.cargarCatalogos();
         this.cargar();
       },
       error: (e) => {
-        this.guardandoResponsable = false;
-        this.errorResponsable = mensajeError(e, 'No se pudo guardar el responsable.');
+        this.guardandoPersona = false;
+        this.errorPersona = mensajeError(e, 'No se pudo guardar la persona.');
       }
     });
   }
 
-  alternarResponsable(responsable: Responsable): void {
-    if (!responsable.idResponsable) {
+  alternarPersona(persona: Persona): void {
+    if (!persona.idPersona) {
       return;
     }
-    this.responsablesService.cambiarActivo(responsable.idResponsable, !responsable.activo).subscribe({
+    this.personasService.cambiarActivo(persona.idPersona, !persona.activo).subscribe({
       next: (guardado) => {
         this.toast.mostrar(guardado.activo
           ? `${guardado.nombre} reactivado`
@@ -293,7 +293,7 @@ export class AreasComponent implements OnInit {
         this.cargarCatalogos();
       },
       error: (e) => {
-        this.errorResponsable = mensajeError(e, 'No se pudo cambiar el estado del responsable.');
+        this.errorPersona = mensajeError(e, 'No se pudo cambiar el estado de la persona.');
       }
     });
   }
@@ -303,7 +303,7 @@ export class AreasComponent implements OnInit {
       nombre: '',
       tipo: 'BANO' as TipoArea,
       numero: '',
-      idResponsable: 0,
+      idPersona: 0,
       idsProductos: [] as number[]
     };
   }

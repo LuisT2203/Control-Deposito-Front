@@ -1,5 +1,5 @@
-export interface Responsable {
-  idResponsable?: number;
+export interface Persona {
+  idPersona?: number;
   nombre: string;
   activo: boolean;
   actualizadoEn?: string;

@@ -4,9 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Area } from '../../model/area';
 import { Entrega, LineaEntrega, LoteDisponible } from '../../model/entrega';
+import { Persona } from '../../model/persona';
 import { Producto } from '../../model/producto';
 import { AreaService } from '../../service/area.service';
 import { EntregaService } from '../../service/entrega.service';
+import { PersonaService } from '../../service/persona.service';
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
@@ -30,8 +32,10 @@ interface LineaForm {
 export class EntregaComponent implements OnInit {
   areas: Area[] = [];
   productos: Producto[] = [];
+  personas: Persona[] = [];
   lineas: LineaForm[] = [this.lineaVacia()];
-  receptor = '';
+  /** Quien recibe se elige del catálogo, no se escribe (D43). */
+  idPersona: number | null = null;
   observacion = '';
   cargando = false;
   guardando = false;
@@ -43,12 +47,20 @@ export class EntregaComponent implements OnInit {
   constructor(
     private areasService: AreaService,
     private productosService: ProductoService,
+    private personasService: PersonaService,
     private entregaService: EntregaService,
     private toast: ToastService
   ) { }
 
   ngOnInit(): void {
     this.cargando = true;
+    this.personasService.listar().subscribe({
+      next: (lista) => this.personas = lista.filter(p => p.activo),
+      error: (e) => {
+        this.cargando = false;
+        this.error = mensajeError(e, 'No se pudo cargar el personal.');
+      }
+    });
     this.areasService.listar().subscribe({
       next: (lista) => {
         this.areas = lista.filter(a => a.activo);
@@ -187,8 +199,8 @@ export class EntregaComponent implements OnInit {
       return;
     }
     this.error = '';
-    if (!this.receptor.trim()) {
-      this.error = 'Indicá quién recibe la entrega.';
+    if (!this.idPersona) {
+      this.error = 'Elegí quién recibe la entrega.';
       return;
     }
 
@@ -232,14 +244,14 @@ export class EntregaComponent implements OnInit {
 
     this.guardando = true;
     this.entregaService.registrar({
-      receptor: this.receptor.trim(),
+      idPersona: this.idPersona,
       observacion: this.observacion.trim() || null,
       lineas
     }).subscribe({
       next: (guardada) => {
         this.guardando = false;
         this.ultimo = guardada;
-        this.receptor = '';
+        this.idPersona = null;
         this.observacion = '';
         this.lineas = [this.lineaVacia()];
         this.toast.mostrar('Entrega registrada');

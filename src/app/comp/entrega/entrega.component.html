@@ -30,6 +30,7 @@
         }
       </ul>
       <div class="acciones">
+        <a class="secundario" routerLink="/entregas">Ver historial de entregas</a>
         <a class="secundario" routerLink="/productos">Ver productos y saldos</a>
       </div>
     </div>
@@ -40,9 +41,13 @@
   } @else {
     <form class="tarjeta formulario" (ngSubmit)="guardar()">
       <div class="fila">
-        <label>Receptor
-          <input [(ngModel)]="receptor" name="receptor" maxlength="80" required
-                 placeholder="Consuelo">
+        <label>Recibe
+          <select [(ngModel)]="idPersona" name="idPersona" required>
+            <option [ngValue]="null">Elegir persona</option>
+            @for (p of personas; track p.idPersona) {
+              <option [ngValue]="p.idPersona">{{ p.nombre }}</option>
+            }
+          </select>
         </label>
         <label>Observación
           <input [(ngModel)]="observacion" name="observacion" maxlength="255"

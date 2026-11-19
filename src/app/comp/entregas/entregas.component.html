@@ -1,0 +1,144 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Consultas</p>
+      <h1>Entregas</h1>
+      <p class="ayuda">
+        Todo lo que salió del depósito y quién lo recibió. Filtrá por persona para ver
+        el mes completo de un integrante del personal.
+      </p>
+    </div>
+    <a class="primario" routerLink="/entregas/nueva">Registrar entrega</a>
+  </header>
+
+  <form class="tarjeta filtros" (ngSubmit)="cargar()">
+    <div class="grilla">
+      <label>Persona
+        <select [(ngModel)]="filtro.idPersona" name="idPersona">
+          <option [ngValue]="null">Todo el personal</option>
+          @for (p of personas; track p.idPersona) {
+            <option [ngValue]="p.idPersona">{{ p.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Área
+        <select [(ngModel)]="filtro.idArea" name="idArea">
+          <option [ngValue]="null">Todas las áreas</option>
+          @for (a of areas; track a.idArea) {
+            <option [ngValue]="a.idArea">{{ a.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Producto
+        <select [(ngModel)]="filtro.idProducto" name="idProducto">
+          <option [ngValue]="null">Todos los productos</option>
+          @for (p of productos; track p.idProducto) {
+            <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Desde
+        <input [(ngModel)]="filtro.desde" name="desde" type="date">
+      </label>
+
+      <label>Hasta
+        <input [(ngModel)]="filtro.hasta" name="hasta" type="date">
+      </label>
+    </div>
+
+    <div class="acciones">
+      <button class="primario" type="submit" [disabled]="cargando">
+        {{ cargando ? 'Buscando…' : 'Filtrar' }}
+      </button>
+      <button class="secundario" type="button" (click)="reiniciar()">Este mes</button>
+    </div>
+  </form>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  @if (totales.length > 0) {
+    <section class="tarjeta totales">
+      <h2>Total del filtro</h2>
+      <ul>
+        @for (t of totales; track t.idProducto) {
+          <li>
+            <span class="nombre">{{ t.producto }}</span>
+            <strong>{{ t.cantidad | number:'1.0-2' }} {{ t.unidad }}</strong>
+            <span class="meta">costo {{ t.costo | number:'1.2-2' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (cargando) {
+    <p class="ayuda">Buscando entregas…</p>
+  } @else {
+    <ul class="entregas">
+      @for (e of entregas; track e.idEntrega) {
+        <li>
+          <button class="resumen-fila" type="button" (click)="abrir(e)"
+                  [attr.aria-expanded]="seleccionada === e.idEntrega">
+            <span class="quien">
+              <strong>{{ e.receptor }}</strong>
+              <span class="meta">
+                {{ etiquetaFecha(e.fecha) }} · {{ e.cantidadLineas }} líneas ·
+                {{ e.cantidadDestinos }} destinos
+              </span>
+              <span class="meta">Registrada por {{ e.usuario }}</span>
+            </span>
+            <span class="flecha" [class.arriba]="seleccionada === e.idEntrega" aria-hidden="true">▾</span>
+          </button>
+
+          @if (e.observacion) {
+            <p class="observacion">{{ e.observacion }}</p>
+          }
+
+          @if (seleccionada === e.idEntrega) {
+            <div class="detalle">
+              @if (cargandoDetalle) {
+                <p class="ayuda">Abriendo la entrega…</p>
+              } @else {
+                @if (detalle) {
+                  <ul class="lineas">
+                    @for (m of detalle.movimientos; track m.idMovimiento) {
+                      <li>
+                        <span class="producto">{{ m.producto }}</span>
+                        <span class="destino">
+                          {{ m.area ?? ('Sin área · ' + detalle.receptor) }}
+                        </span>
+                        <span class="cantidad">{{ m.cantidad | number:'1.0-2' }}</span>
+                        <span class="meta">
+                          lote {{ m.idLote }}
+                          @if (m.fechaVencimiento) { · vence {{ m.fechaVencimiento }} }
+                          · costo {{ m.costoUnitario | number:'1.2-2' }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                  <p class="total">
+                    <span>Costo de la entrega</span>
+                    <strong>{{ costoDetalle | number:'1.2-2' }}</strong>
+                  </p>
+                }
+              }
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="vacio">
+          @if (hayFiltro) {
+            No hay entregas de ese filtro en el rango elegido. Probá ampliar las fechas.
+          } @else {
+            Todavía no hay entregas en el rango elegido.
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

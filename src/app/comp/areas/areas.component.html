@@ -3,7 +3,7 @@
     <div>
       <p class="eyebrow">Control por área</p>
       <h1>Áreas</h1>
-      <p class="ayuda">Cada área tiene un responsable y los productos que se controlan ahí.</p>
+      <p class="ayuda">Cada área tiene una persona a cargo y los productos que se controlan ahí.</p>
     </div>
     @if (admin) {
       <button class="primario" type="button" (click)="nuevo()">Nueva área</button>
@@ -33,10 +33,10 @@
             }
           </select>
         </label>
-        <label>Responsable
-          <select [(ngModel)]="form.idResponsable" name="idResponsable">
-            @for (r of responsablesDisponibles; track r.idResponsable) {
-              <option [value]="r.idResponsable">{{ r.nombre }}</option>
+        <label>Persona a cargo
+          <select [(ngModel)]="form.idPersona" name="idPersona">
+            @for (r of personasDisponibles; track r.idPersona) {
+              <option [value]="r.idPersona">{{ r.nombre }}</option>
             }
           </select>
         </label>
@@ -71,7 +71,7 @@
   <div class="barra">
     <label class="buscar">
       <span class="sr">Buscar área</span>
-      <input [(ngModel)]="filtro" name="filtro" placeholder="Buscar por nombre, número o responsable">
+      <input [(ngModel)]="filtro" name="filtro" placeholder="Buscar por nombre, número o persona a cargo">
     </label>
     @if (admin) {
       <label class="casilla">
@@ -96,7 +96,7 @@
             <span class="meta">
               {{ etiquetaTipo(a.tipo) }}
               @if (a.numero) { · número {{ a.numero }} }
-              · {{ a.responsable }}
+              · {{ a.persona }}
             </span>
             <div class="chips">
               @for (nombre of nombresProductos(a); track nombre) {
@@ -126,26 +126,26 @@
   }
 
   @if (admin) {
-    <section class="tarjeta responsables">
-      <h2>Responsables</h2>
+    <section class="tarjeta personas">
+      <h2>Personal</h2>
       <p class="ayuda">Los nombres de la semilla son provisorios: corregilos acá.</p>
 
-      <ul class="lista-responsables">
-        @for (r of responsables; track r.idResponsable) {
+      <ul class="lista-personas">
+        @for (r of personas; track r.idPersona) {
           <li>
-            @if (editandoResponsable?.idResponsable === r.idResponsable) {
-              <input [(ngModel)]="nombreResponsable" name="nombreResponsable" maxlength="80"
-                     aria-label="Nombre del responsable">
-              <button class="primario chico" type="button" [disabled]="guardandoResponsable"
-                      (click)="guardarResponsable()">Guardar</button>
+            @if (editandoPersona?.idPersona === r.idPersona) {
+              <input [(ngModel)]="nombrePersona" name="nombrePersona" maxlength="80"
+                     aria-label="Nombre de la persona">
+              <button class="primario chico" type="button" [disabled]="guardandoPersona"
+                      (click)="guardarPersona()">Guardar</button>
               <button class="secundario chico" type="button"
-                      (click)="cancelarEdicionResponsable()">Cancelar</button>
+                      (click)="cancelarEdicionPersona()">Cancelar</button>
             } @else {
               <span class="nombre" [class.apagado-texto]="!r.activo">{{ r.nombre }}</span>
               <span class="chip" [class.chip-off]="!r.activo">{{ r.activo ? 'Activo' : 'Inactivo' }}</span>
               <button class="secundario chico" type="button"
-                      (click)="empezarEdicionResponsable(r)">Corregir</button>
-              <button class="secundario chico" type="button" (click)="alternarResponsable(r)">
+                      (click)="empezarEdicionPersona(r)">Corregir</button>
+              <button class="secundario chico" type="button" (click)="alternarPersona(r)">
                 {{ r.activo ? 'Desactivar' : 'Reactivar' }}
               </button>
             }
@@ -153,17 +153,17 @@
         }
       </ul>
 
-      @if (errorResponsable) {
-        <p class="error">{{ errorResponsable }}</p>
+      @if (errorPersona) {
+        <p class="error">{{ errorPersona }}</p>
       }
 
-      <div class="alta-responsable">
-        <label>Nuevo responsable
-          <input [(ngModel)]="nuevoResponsable" name="nuevoResponsable" maxlength="80"
+      <div class="alta-persona">
+        <label>Nuevo integrante
+          <input [(ngModel)]="nuevaPersona" name="nuevaPersona" maxlength="80"
                  placeholder="Nombre y apellido">
         </label>
-        <button class="primario" type="button" [disabled]="guardandoResponsable"
-                (click)="agregarResponsable()">Agregar</button>
+        <button class="primario" type="button" [disabled]="guardandoPersona"
+                (click)="agregarPersona()">Agregar</button>
       </div>
     </section>
   }

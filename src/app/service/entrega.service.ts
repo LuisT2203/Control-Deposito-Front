@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { apiUrl } from '../api-url';
-import { Entrega } from '../model/entrega';
+import { Entrega, EntregaResumen, FiltroEntregas, TotalEntrega } from '../model/entrega';
 import { MensajeResponse } from '../model/mensaje-response';
 
 @Injectable({
@@ -18,5 +18,48 @@ export class EntregaService {
     return this.http.post<MensajeResponse>(this.baseURL, entrega).pipe(
       map(resp => resp.object as Entrega)
     );
+  }
+
+  /**
+   * Historial de entregas. Sin fechas el servidor toma el mes en curso, que es
+   * el uso real: «qué se le entregó a Consuelo este mes».
+   */
+  listar(filtro: FiltroEntregas = {}): Observable<EntregaResumen[]> {
+    return this.http.get<MensajeResponse>(this.baseURL, { params: this.parametros(filtro) }).pipe(
+      map(resp => (resp.object as EntregaResumen[]) ?? [])
+    );
+  }
+
+  /** Totales por producto con el mismo filtro del historial. */
+  totales(filtro: FiltroEntregas = {}): Observable<TotalEntrega[]> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/totales`, { params: this.parametros(filtro) }).pipe(
+      map(resp => (resp.object as TotalEntrega[]) ?? [])
+    );
+  }
+
+  detalle(id: number): Observable<Entrega> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}`).pipe(
+      map(resp => resp.object as Entrega)
+    );
+  }
+
+  private parametros(filtro: FiltroEntregas): Record<string, string> {
+    const params: Record<string, string> = {};
+    if (filtro.desde) {
+      params['desde'] = filtro.desde;
+    }
+    if (filtro.hasta) {
+      params['hasta'] = filtro.hasta;
+    }
+    if (filtro.idPersona) {
+      params['idPersona'] = String(filtro.idPersona);
+    }
+    if (filtro.idArea) {
+      params['idArea'] = String(filtro.idArea);
+    }
+    if (filtro.idProducto) {
+      params['idProducto'] = String(filtro.idProducto);
+    }
+    return params;
   }
 }
