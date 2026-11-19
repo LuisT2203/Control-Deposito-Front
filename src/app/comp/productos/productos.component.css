@@ -24,13 +24,28 @@
 
 .lista li {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
   background: var(--tarjeta);
   border: 1px solid var(--linea);
   border-radius: 12px;
+}
+
+.stock {
+  display: grid;
+  gap: 1px;
+  justify-items: end;
+  text-align: right;
+}
+
+.stock strong {
+  font-size: 1.15rem;
+}
+
+.stock.alerta strong {
+  color: var(--rojo);
 }
 
 .lista li.apagado {
@@ -112,6 +127,11 @@
 
   .lista li .chip {
     justify-self: start;
+  }
+
+  .stock {
+    justify-items: start;
+    text-align: left;
   }
 
   .fila {

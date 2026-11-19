@@ -7,6 +7,8 @@ export interface Producto {
   stockMinimo: number;
   controlaVencimiento: boolean;
   activo: boolean;
+  /** Saldo calculado por el servidor; nunca se envía al guardar. */
+  stock?: number;
   actualizadoEn?: string;
   actualizadoPor?: string;
 }

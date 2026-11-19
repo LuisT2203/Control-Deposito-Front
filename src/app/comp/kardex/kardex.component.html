@@ -1,0 +1,93 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Kárdex</p>
+      <h1>{{ producto?.nombre ?? 'Producto' }}</h1>
+      <p class="ayuda">
+        El saldo no se guarda: cada fila muestra el saldo antes y después del movimiento.
+      </p>
+    </div>
+    <a class="secundario" routerLink="/productos">Volver a productos</a>
+  </header>
+
+  @if (producto) {
+    <div class="resumen">
+      <div>
+        <span class="meta">Saldo</span>
+        <strong class="saldo" [class.alerta]="bajoMinimo">{{ saldo | number:'1.0-2' }}</strong>
+        <span class="meta">{{ producto.unidad }}</span>
+      </div>
+      <div>
+        <span class="meta">Mínimo</span>
+        <strong>{{ producto.stockMinimo | number:'1.0-2' }}</strong>
+      </div>
+      @if (bajoMinimo) {
+        <span class="chip chip-off">En el mínimo o por debajo</span>
+      }
+    </div>
+  }
+
+  <div class="barra">
+    <label>Desde
+      <input [(ngModel)]="desde" name="desde" type="date">
+    </label>
+    <label>Hasta
+      <input [(ngModel)]="hasta" name="hasta" type="date">
+    </label>
+    <button class="primario" type="button" (click)="cargar()">Filtrar</button>
+    <button class="secundario" type="button" (click)="limpiar()">Todo</button>
+  </div>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  @if (cargando) {
+    <p class="ayuda">Cargando movimientos…</p>
+  } @else {
+    <ul class="movimientos">
+      @for (m of movimientos; track m.idMovimiento) {
+        <li>
+          <div class="cuando">
+            <span class="tipo" [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
+              {{ nombreTipo(m.tipo) }}
+            </span>
+            <span class="meta">{{ m.fecha }}</span>
+          </div>
+
+          <div class="detalle">
+            <span class="efecto" [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
+              {{ m.efecto > 0 ? '+' : '' }}{{ m.efecto | number:'1.0-2' }}
+            </span>
+            <span class="meta">
+              @if (m.idLote) { lote {{ m.idLote }} }
+              @if (m.fechaVencimiento) { · vence {{ m.fechaVencimiento }} }
+              @if (m.area) { · {{ m.area }} }
+              @if (m.usuario) { · {{ m.usuario }} }
+              @if (m.motivo) { · {{ etiquetaMotivo(m.motivo) }} }
+            </span>
+            @if (m.observacion) {
+              <span class="observacion">{{ m.observacion }}</span>
+            }
+          </div>
+
+          <div class="saldos">
+            <span class="meta">antes {{ m.saldoAntes | number:'1.0-2' }}</span>
+            <strong>después {{ m.saldoDespues | number:'1.0-2' }}</strong>
+            @if (m.costoUnitario !== null && m.costoUnitario !== undefined) {
+              <span class="meta">costo {{ m.costoUnitario | number:'1.2-2' }}</span>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="vacio">
+          @if (desde || hasta) {
+            No hay movimientos en ese rango.
+          } @else {
+            Todavía no hay movimientos de este producto.
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

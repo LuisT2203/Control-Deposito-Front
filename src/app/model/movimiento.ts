@@ -1,0 +1,28 @@
+export type TipoMovimiento =
+  | 'INGRESO'
+  | 'ENTREGA'
+  | 'DEVOLUCION'
+  | 'BAJA'
+  | 'AJUSTE_MAS'
+  | 'AJUSTE_MENOS';
+
+export type MotivoBaja = 'VENCIMIENTO' | 'DANO' | 'COSTAL_TERMINADO' | 'OTRO';
+
+export interface Movimiento {
+  idMovimiento: number;
+  fecha: string;
+  tipo: TipoMovimiento;
+  motivo?: MotivoBaja | null;
+  cantidad: number;
+  /** Cantidad con el signo ya aplicado: negativa en las salidas. */
+  efecto: number;
+  saldoAntes: number;
+  saldoDespues: number;
+  costoUnitario?: number | null;
+  idLote?: number | null;
+  fechaVencimiento?: string | null;
+  idArea?: number | null;
+  area?: string | null;
+  usuario?: string | null;
+  observacion?: string | null;
+}

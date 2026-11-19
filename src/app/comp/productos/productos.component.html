@@ -78,15 +78,20 @@
               <span class="meta">Actualizado por {{ p.actualizadoPor }}</span>
             }
           </div>
+          <div class="stock" [class.alerta]="(p.stock ?? 0) < p.stockMinimo">
+            <strong>{{ (p.stock ?? 0) | number:'1.0-2' }}</strong>
+            <span class="meta">{{ etiquetaUnidad(p.unidad) }}</span>
+          </div>
           <span class="chip" [class.chip-off]="!p.activo">{{ p.activo ? 'Activo' : 'Dado de baja' }}</span>
-          @if (admin) {
-            <div class="acciones">
+          <div class="acciones">
+            <a class="secundario" [routerLink]="['/productos', p.idProducto, 'kardex']">Kárdex</a>
+            @if (admin) {
               <button class="secundario" type="button" (click)="editar(p)">Corregir</button>
               <button class="secundario" type="button" (click)="alternar(p)">
                 {{ p.activo ? 'Dar de baja' : 'Reactivar' }}
               </button>
-            </div>
-          }
+            }
+          </div>
         </li>
       } @empty {
         <li class="vacio">No hay productos que coincidan.</li>

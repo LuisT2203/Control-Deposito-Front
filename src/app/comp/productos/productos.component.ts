@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Producto, UnidadMedida } from '../../model/producto';
 import { AuthService } from '../../service/auth.service';
 import { ProductoService } from '../../service/producto.service';
@@ -18,7 +19,7 @@ const UNIDADES: { valor: UnidadMedida; etiqueta: string }[] = [
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, RouterLink],
   templateUrl: './productos.component.html',
   styleUrl: './productos.component.css'
 })

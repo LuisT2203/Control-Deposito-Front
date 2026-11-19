@@ -1,0 +1,104 @@
+.formulario {
+  margin-top: 18px;
+  display: grid;
+  gap: 16px;
+  max-width: 900px;
+}
+
+.lineas {
+  display: grid;
+  gap: 12px;
+}
+
+.linea {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: #fbfaf6;
+}
+
+.linea legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.linea .producto {
+  grid-column: 1 / -1;
+}
+
+.linea select,
+.linea input {
+  width: 100%;
+}
+
+.obligatorio {
+  border-color: #c9a227;
+  background: #fffdf2;
+}
+
+.quitar {
+  align-self: end;
+  min-height: 42px;
+  justify-self: start;
+}
+
+.total {
+  margin-left: auto;
+  font-weight: 700;
+  align-self: center;
+}
+
+.confirmacion {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+  max-width: 900px;
+}
+
+.confirmacion h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.confirmacion ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.confirmacion li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  background: #fbfaf6;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+
+.meta {
+  color: var(--suave);
+  font-size: 0.86rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .linea {
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    align-items: end;
+  }
+
+  .linea .producto {
+    grid-column: auto;
+  }
+}

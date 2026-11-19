@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { apiUrl } from '../api-url';
 import { MensajeResponse } from '../model/mensaje-response';
+import { Movimiento } from '../model/movimiento';
 import { Producto } from '../model/producto';
 
 @Injectable({
@@ -35,6 +36,19 @@ export class ProductoService {
   cambiarActivo(id: number, activo: boolean): Observable<Producto> {
     return this.http.put<MensajeResponse>(`${this.baseURL}/${id}/activo`, null, { params: { activo } }).pipe(
       map(resp => resp.object as Producto)
+    );
+  }
+
+  kardex(id: number, desde?: string, hasta?: string): Observable<Movimiento[]> {
+    const params: Record<string, string> = {};
+    if (desde) {
+      params['desde'] = desde;
+    }
+    if (hasta) {
+      params['hasta'] = hasta;
+    }
+    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}/kardex`, { params }).pipe(
+      map(resp => (resp.object as Movimiento[]) ?? [])
     );
   }
 }
