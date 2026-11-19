@@ -5,6 +5,7 @@ import { apiUrl } from '../api-url';
 import { MensajeResponse } from '../model/mensaje-response';
 import { Movimiento } from '../model/movimiento';
 import { Producto } from '../model/producto';
+import { LoteDisponible } from '../model/entrega';
 
 @Injectable({
   providedIn: 'root'
@@ -49,6 +50,13 @@ export class ProductoService {
     }
     return this.http.get<MensajeResponse>(`${this.baseURL}/${id}/kardex`, { params }).pipe(
       map(resp => (resp.object as Movimiento[]) ?? [])
+    );
+  }
+
+  /** Lotes con saldo del producto, del que vence primero al último (RN23). */
+  lotes(id: number): Observable<LoteDisponible[]> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}/lotes`).pipe(
+      map(resp => (resp.object as LoteDisponible[]) ?? [])
     );
   }
 }

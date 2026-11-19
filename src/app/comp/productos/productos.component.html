@@ -33,6 +33,10 @@
         <input [(ngModel)]="form.controlaVencimiento" name="controlaVencimiento" type="checkbox">
         Controla vencimiento
       </label>
+      <label class="casilla">
+        <input [(ngModel)]="form.unaPorArea" name="unaPorArea" type="checkbox">
+        Se entrega de a una unidad por área
+      </label>
       @if (error) {
         <p class="error">{{ error }}</p>
       }
@@ -73,6 +77,7 @@
             <span class="meta">
               {{ etiquetaUnidad(p.unidad) }} · mínimo {{ p.stockMinimo | number:'1.0-2' }}
               @if (p.controlaVencimiento) { · controla vencimiento }
+              @if (p.unaPorArea) { · una por área }
             </span>
             @if (p.actualizadoPor) {
               <span class="meta">Actualizado por {{ p.actualizadoPor }}</span>

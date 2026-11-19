@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './admin.guard';
 import { authGuard } from './auth.guard';
 import { AreasComponent } from './comp/areas/areas.component';
+import { EntregaComponent } from './comp/entrega/entrega.component';
 import { IngresoComponent } from './comp/ingreso/ingreso.component';
 import { InicioComponent } from './comp/inicio/inicio.component';
 import { KardexComponent } from './comp/kardex/kardex.component';
@@ -17,6 +18,7 @@ export const routes: Routes = [
   { path: 'productos/:id/kardex', component: KardexComponent, canActivate: [authGuard] },
   { path: 'ingresos', component: IngresoComponent, canActivate: [authGuard, adminGuard] },
   { path: 'areas', component: AreasComponent, canActivate: [authGuard] },
+  { path: 'entregas', component: EntregaComponent, canActivate: [authGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'inicio' }
 ];

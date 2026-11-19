@@ -1,0 +1,112 @@
+.formulario {
+  margin-top: 18px;
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+
+.fila {
+  display: grid;
+  gap: 12px;
+}
+
+.lineas {
+  display: grid;
+  gap: 12px;
+}
+
+.linea {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: #fbfaf6;
+}
+
+.linea legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.linea select,
+.linea input {
+  width: 100%;
+}
+
+.quitar {
+  justify-self: start;
+  min-height: 42px;
+}
+
+.nota-linea {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.88rem;
+}
+
+.nota-linea.alerta {
+  color: var(--ambar);
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--suave);
+  font-size: 0.86rem;
+}
+
+.confirmacion {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+  max-width: 960px;
+}
+
+.confirmacion h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.confirmacion ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.confirmacion li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  background: #fbfaf6;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .fila {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .linea {
+    grid-template-columns: 1.2fr 1.5fr 1.5fr 0.6fr auto;
+    align-items: end;
+  }
+
+  .linea .nota-linea {
+    grid-column: 1 / -1;
+  }
+
+  .confirmacion ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}

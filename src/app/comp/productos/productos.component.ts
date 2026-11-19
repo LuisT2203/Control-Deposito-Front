@@ -85,7 +85,8 @@ export class ProductosComponent implements OnInit {
       nombre: p.nombre,
       unidad: p.unidad,
       stockMinimo: Number(p.stockMinimo),
-      controlaVencimiento: p.controlaVencimiento
+      controlaVencimiento: p.controlaVencimiento,
+      unaPorArea: p.unaPorArea
     };
     this.formAbierto = true;
     this.error = '';
@@ -110,6 +111,7 @@ export class ProductosComponent implements OnInit {
       unidad: this.form.unidad,
       stockMinimo: Number(this.form.stockMinimo) || 0,
       controlaVencimiento: this.form.controlaVencimiento,
+      unaPorArea: this.form.unaPorArea,
       activo: true
     };
     const pedido = this.editando
@@ -156,7 +158,8 @@ export class ProductosComponent implements OnInit {
       nombre: '',
       unidad: 'UND' as UnidadMedida,
       stockMinimo: 0,
-      controlaVencimiento: false
+      controlaVencimiento: false,
+      unaPorArea: false
     };
   }
 

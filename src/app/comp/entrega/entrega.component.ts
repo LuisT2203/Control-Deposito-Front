@@ -1,0 +1,270 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Area } from '../../model/area';
+import { Entrega, LineaEntrega, LoteDisponible } from '../../model/entrega';
+import { Producto } from '../../model/producto';
+import { AreaService } from '../../service/area.service';
+import { EntregaService } from '../../service/entrega.service';
+import { ProductoService } from '../../service/producto.service';
+import { ToastService } from '../../service/toast.service';
+import { mensajeError } from '../../utils/mensaje-error';
+
+interface LineaForm {
+  idArea: number | null;
+  idProducto: number | null;
+  idLote: number | null;
+  cantidad: number | null;
+  lotes: LoteDisponible[];
+  cargandoLotes: boolean;
+}
+
+@Component({
+  selector: 'app-entrega',
+  standalone: true,
+  imports: [FormsModule, DecimalPipe, RouterLink],
+  templateUrl: './entrega.component.html',
+  styleUrl: './entrega.component.css'
+})
+export class EntregaComponent implements OnInit {
+  areas: Area[] = [];
+  productos: Producto[] = [];
+  lineas: LineaForm[] = [this.lineaVacia()];
+  receptor = '';
+  observacion = '';
+  cargando = false;
+  guardando = false;
+  error = '';
+  ultimo: Entrega | null = null;
+
+  private cacheLotes = new Map<number, LoteDisponible[]>();
+
+  constructor(
+    private areasService: AreaService,
+    private productosService: ProductoService,
+    private entregaService: EntregaService,
+    private toast: ToastService
+  ) { }
+
+  ngOnInit(): void {
+    this.cargando = true;
+    this.areasService.listar().subscribe({
+      next: (lista) => {
+        this.areas = lista.filter(a => a.activo);
+        this.productosService.listar(false).subscribe({
+          next: (productos) => {
+            this.productos = productos.filter(p => p.activo);
+            this.cargando = false;
+          },
+          error: (e) => {
+            this.cargando = false;
+            this.error = mensajeError(e, 'No se pudieron cargar los productos.');
+          }
+        });
+      },
+      error: (e) => {
+        this.cargando = false;
+        this.error = mensajeError(e, 'No se pudieron cargar las áreas.');
+      }
+    });
+  }
+
+  get puedeAgregar(): boolean {
+    return this.lineas.length < 20;
+  }
+
+  areaDe(linea: LineaForm): Area | undefined {
+    return this.areas.find(a => a.idArea === linea.idArea);
+  }
+
+  productoDe(linea: LineaForm): Producto | undefined {
+    return this.productos.find(p => p.idProducto === linea.idProducto);
+  }
+
+  productosDisponibles(linea: LineaForm): Producto[] {
+    const area = this.areaDe(linea);
+    if (!area) {
+      return this.productos;
+    }
+    return this.productos.filter(p => area.idsProductos.includes(Number(p.idProducto)));
+  }
+
+  /** Con área y producto marcado, la cantidad es siempre 1 (RN10). */
+  limitaUna(linea: LineaForm): boolean {
+    const producto = this.productoDe(linea);
+    return producto?.unaPorArea === true && linea.idArea !== null;
+  }
+
+  etiquetaLinea(linea: LineaForm, indice: number): string {
+    const area = this.areaDe(linea);
+    const producto = this.productoDe(linea);
+    if (producto && area) {
+      return `${producto.nombre} → ${area.nombre}`;
+    }
+    if (producto) {
+      return producto.nombre;
+    }
+    if (area) {
+      return area.nombre;
+    }
+    return `Línea ${indice + 1}`;
+  }
+
+  etiquetaLote(lote: LoteDisponible): string {
+    const vence = lote.fechaVencimiento ? `vence ${lote.fechaVencimiento}` : 'sin vencimiento';
+    const saldo = `quedan ${lote.saldo}`;
+    return lote.vencido
+      ? `Lote ${lote.idLote} · ${vence} · vencido`
+      : `Lote ${lote.idLote} · ${vence} · ${saldo}`;
+  }
+
+  areaCambio(linea: LineaForm): void {
+    const disponibles = this.productosDisponibles(linea);
+    if (linea.idProducto && !disponibles.some(p => p.idProducto === linea.idProducto)) {
+      linea.idProducto = null;
+      linea.idLote = null;
+      linea.lotes = [];
+      linea.cantidad = null;
+    }
+    if (this.limitaUna(linea)) {
+      linea.cantidad = 1;
+    }
+  }
+
+  productoCambio(linea: LineaForm): void {
+    linea.idLote = null;
+    linea.lotes = [];
+    const producto = this.productoDe(linea);
+    const idProducto = producto?.idProducto;
+    if (!idProducto) {
+      return;
+    }
+    if (this.limitaUna(linea)) {
+      linea.cantidad = 1;
+    }
+    const cacheado = this.cacheLotes.get(idProducto);
+    if (cacheado) {
+      linea.lotes = cacheado;
+      this.sugerirLote(linea);
+      return;
+    }
+    linea.cargandoLotes = true;
+    this.productosService.lotes(idProducto).subscribe({
+      next: (lotes) => {
+        linea.cargandoLotes = false;
+        this.cacheLotes.set(idProducto, lotes);
+        linea.lotes = lotes;
+        this.sugerirLote(linea);
+      },
+      error: (e) => {
+        linea.cargandoLotes = false;
+        this.error = mensajeError(e, 'No se pudieron cargar los lotes.');
+      }
+    });
+  }
+
+  loteDe(linea: LineaForm): LoteDisponible | undefined {
+    return linea.lotes.find(l => l.idLote === linea.idLote);
+  }
+
+  agregarLinea(): void {
+    if (this.puedeAgregar) {
+      this.lineas = [...this.lineas, this.lineaVacia()];
+    }
+  }
+
+  quitarLinea(indice: number): void {
+    if (this.lineas.length === 1) {
+      this.lineas = [this.lineaVacia()];
+      return;
+    }
+    this.lineas = this.lineas.filter((_, i) => i !== indice);
+  }
+
+  guardar(): void {
+    if (this.guardando) {
+      return;
+    }
+    this.error = '';
+    if (!this.receptor.trim()) {
+      this.error = 'Indicá quién recibe la entrega.';
+      return;
+    }
+
+    const lineas: LineaEntrega[] = [];
+    const destinos = new Set<string>();
+    for (const [indice, linea] of this.lineas.entries()) {
+      if (!linea.idProducto) {
+        this.error = `Elegí el producto en la línea ${indice + 1}.`;
+        return;
+      }
+      const producto = this.productoDe(linea);
+      const cantidad = Number(linea.cantidad);
+      if (!cantidad || cantidad <= 0) {
+        this.error = `La cantidad de ${producto?.nombre ?? 'la línea'} debe ser mayor que cero.`;
+        return;
+      }
+      if (this.limitaUna(linea) && cantidad !== 1) {
+        this.error = `A un área se entrega una unidad por vez de ${producto?.nombre}.`;
+        return;
+      }
+      if (linea.idArea !== null) {
+        const clave = `${linea.idArea}:${linea.idProducto}`;
+        if (destinos.has(clave)) {
+          this.error = `Ya hay una línea de ${producto?.nombre} para ${this.areaDe(linea)?.nombre}.`;
+          return;
+        }
+        destinos.add(clave);
+      }
+      const lote = this.loteDe(linea);
+      if (lote && lote.saldo < cantidad) {
+        this.error = `El lote ${lote.idLote} de ${producto?.nombre} tiene ${lote.saldo} disponible.`;
+        return;
+      }
+      lineas.push({
+        idProducto: Number(linea.idProducto),
+        idArea: linea.idArea,
+        idLote: linea.idLote,
+        cantidad
+      });
+    }
+
+    this.guardando = true;
+    this.entregaService.registrar({
+      receptor: this.receptor.trim(),
+      observacion: this.observacion.trim() || null,
+      lineas
+    }).subscribe({
+      next: (guardada) => {
+        this.guardando = false;
+        this.ultimo = guardada;
+        this.receptor = '';
+        this.observacion = '';
+        this.lineas = [this.lineaVacia()];
+        this.toast.mostrar('Entrega registrada');
+      },
+      error: (e) => {
+        this.guardando = false;
+        this.error = mensajeError(e, 'No se pudo registrar la entrega.');
+      }
+    });
+  }
+
+  private sugerirLote(linea: LineaForm): void {
+    const cantidad = Number(linea.cantidad) || 1;
+    const lote = linea.lotes.find(l => !l.vencido && l.saldo >= cantidad);
+    linea.idLote = lote ? lote.idLote : null;
+  }
+
+  private lineaVacia(): LineaForm {
+    return {
+      idArea: null,
+      idProducto: null,
+      idLote: null,
+      cantidad: null,
+      lotes: [],
+      cargandoLotes: false
+    };
+  }
+}

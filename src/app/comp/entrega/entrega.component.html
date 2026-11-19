@@ -1,0 +1,129 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Salida del depósito</p>
+      <h1>Entrega</h1>
+      <p class="ayuda">
+        Una sola entrega puede llevar varios productos a varias áreas. El área va en cada
+        línea: seis papeles para seis baños son una entrega, no seis.
+      </p>
+    </div>
+  </header>
+
+  @if (ultimo) {
+    <div class="tarjeta confirmacion">
+      <h2>Entrega {{ ultimo.idEntrega }} registrada</h2>
+      <p class="ayuda">
+        {{ ultimo.fecha }} · recibió <strong>{{ ultimo.receptor }}</strong>
+        · la registró {{ ultimo.usuario }}
+      </p>
+      <ul>
+        @for (m of ultimo.movimientos; track m.idMovimiento) {
+          <li>
+            <strong>{{ m.area ?? 'Para ' + ultimo.receptor }}</strong>
+            <span>{{ m.producto }} · {{ m.cantidad | number:'1.0-2' }} · lote {{ m.idLote }}</span>
+            <span class="meta">
+              @if (m.fechaVencimiento) { vence {{ m.fechaVencimiento }} · }
+              costo {{ m.costoUnitario | number:'1.2-2' }}
+            </span>
+          </li>
+        }
+      </ul>
+      <div class="acciones">
+        <a class="secundario" routerLink="/productos">Ver productos y saldos</a>
+      </div>
+    </div>
+  }
+
+  @if (cargando) {
+    <p class="ayuda">Cargando áreas y productos…</p>
+  } @else {
+    <form class="tarjeta formulario" (ngSubmit)="guardar()">
+      <div class="fila">
+        <label>Receptor
+          <input [(ngModel)]="receptor" name="receptor" maxlength="80" required
+                 placeholder="Consuelo">
+        </label>
+        <label>Observación
+          <input [(ngModel)]="observacion" name="observacion" maxlength="255"
+                 placeholder="Reposición semanal">
+        </label>
+      </div>
+
+      <div class="lineas">
+        @for (linea of lineas; track $index) {
+          <fieldset class="linea">
+            <legend>{{ etiquetaLinea(linea, $index) }}</legend>
+
+            <label>Área
+              <select [(ngModel)]="linea.idArea" [name]="'area' + $index"
+                      (ngModelChange)="areaCambio(linea)">
+                <option [ngValue]="null">Sin área (para la persona)</option>
+                @for (a of areas; track a.idArea) {
+                  <option [ngValue]="a.idArea">{{ a.nombre }}</option>
+                }
+              </select>
+            </label>
+
+            <label>Producto
+              <select [(ngModel)]="linea.idProducto" [name]="'producto' + $index"
+                      (ngModelChange)="productoCambio(linea)">
+                <option [ngValue]="null">Elegir producto</option>
+                @for (p of productosDisponibles(linea); track p.idProducto) {
+                  <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
+                }
+              </select>
+            </label>
+
+            <label>Lote
+              <select [(ngModel)]="linea.idLote" [name]="'lote' + $index">
+                <option [ngValue]="null">
+                  {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Automático (vence primero)' }}
+                </option>
+                @for (l of linea.lotes; track l.idLote) {
+                  <option [ngValue]="l.idLote" [disabled]="l.vencido">{{ etiquetaLote(l) }}</option>
+                }
+              </select>
+            </label>
+
+            <label>Cantidad
+              <input [(ngModel)]="linea.cantidad" [name]="'cantidad' + $index"
+                     type="number" min="0.01" step="0.01" inputmode="decimal"
+                     [disabled]="limitaUna(linea)">
+            </label>
+
+            <button class="secundario quitar" type="button" (click)="quitarLinea($index)"
+                    [attr.aria-label]="'Quitar ' + etiquetaLinea(linea, $index)">
+              Quitar
+            </button>
+
+            @if (limitaUna(linea)) {
+              <p class="nota-linea">
+                A un área se entrega una unidad por vez de este producto.
+              </p>
+            }
+            @if (!linea.cargandoLotes && linea.idProducto && linea.lotes.length === 0) {
+              <p class="nota-linea alerta">Este producto no tiene saldo en ningún lote.</p>
+            }
+          </fieldset>
+        }
+      </div>
+
+      <div class="acciones">
+        <button class="secundario" type="button" (click)="agregarLinea()"
+                [disabled]="!puedeAgregar">Agregar línea</button>
+        <span class="meta">{{ lineas.length }} de 20 líneas</span>
+      </div>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <div class="acciones">
+        <button class="primario" type="submit" [disabled]="guardando">
+          {{ guardando ? 'Registrando…' : 'Registrar entrega' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
