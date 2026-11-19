@@ -1,0 +1,170 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Control por área</p>
+      <h1>Áreas</h1>
+      <p class="ayuda">Cada área tiene un responsable y los productos que se controlan ahí.</p>
+    </div>
+    @if (admin) {
+      <button class="primario" type="button" (click)="nuevo()">Nueva área</button>
+    }
+  </header>
+
+  @if (formAbierto) {
+    <form class="tarjeta formulario" (ngSubmit)="guardar()">
+      <h2>{{ editando ? 'Editar área' : 'Nueva área' }}</h2>
+
+      <div class="fila">
+        <label>Nombre
+          <input [(ngModel)]="form.nombre" name="nombre" maxlength="80" required
+                 placeholder="Baño 1">
+        </label>
+        <label>Número
+          <input [(ngModel)]="form.numero" name="numero" maxlength="10"
+                 placeholder="Opcional">
+        </label>
+      </div>
+
+      <div class="fila">
+        <label>Tipo
+          <select [(ngModel)]="form.tipo" name="tipo">
+            @for (t of tipos; track t.valor) {
+              <option [value]="t.valor">{{ t.etiqueta }}</option>
+            }
+          </select>
+        </label>
+        <label>Responsable
+          <select [(ngModel)]="form.idResponsable" name="idResponsable">
+            @for (r of responsablesDisponibles; track r.idResponsable) {
+              <option [value]="r.idResponsable">{{ r.nombre }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="productos">
+        <legend>Productos que se controlan</legend>
+        @for (p of productos; track p.idProducto) {
+          <label class="casilla">
+            <input type="checkbox" [checked]="tieneProducto(p.idProducto)"
+                   (change)="alternarProducto(p.idProducto)">
+            {{ p.nombre }}
+          </label>
+        } @empty {
+          <p class="ayuda">Todavía no hay productos cargados.</p>
+        }
+      </fieldset>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <div class="acciones">
+        <button class="primario" type="submit" [disabled]="guardando">
+          {{ guardando ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button class="secundario" type="button" (click)="cancelar()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="barra">
+    <label class="buscar">
+      <span class="sr">Buscar área</span>
+      <input [(ngModel)]="filtro" name="filtro" placeholder="Buscar por nombre, número o responsable">
+    </label>
+    @if (admin) {
+      <label class="casilla">
+        <input [(ngModel)]="incluirInactivas" name="incluirInactivas" type="checkbox">
+        Ver inactivas
+      </label>
+    }
+  </div>
+
+  @if (!formAbierto && error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  @if (cargando) {
+    <p class="ayuda">Cargando áreas…</p>
+  } @else {
+    <ul class="lista">
+      @for (a of visibles; track a.idArea) {
+        <li [class.apagado]="!a.activo">
+          <div class="datos">
+            <strong>{{ a.nombre }}</strong>
+            <span class="meta">
+              {{ etiquetaTipo(a.tipo) }}
+              @if (a.numero) { · número {{ a.numero }} }
+              · {{ a.responsable }}
+            </span>
+            <div class="chips">
+              @for (nombre of nombresProductos(a); track nombre) {
+                <span class="chip chip-producto">{{ nombre }}</span>
+              } @empty {
+                <span class="meta">Sin productos habilitados</span>
+              }
+            </div>
+            @if (a.actualizadoPor) {
+              <span class="meta">Actualizada por {{ a.actualizadoPor }}</span>
+            }
+          </div>
+          <span class="chip" [class.chip-off]="!a.activo">{{ a.activo ? 'Activa' : 'Inactiva' }}</span>
+          @if (admin) {
+            <div class="acciones">
+              <button class="secundario" type="button" (click)="editar(a)">Editar</button>
+              <button class="secundario" type="button" (click)="alternar(a)">
+                {{ a.activo ? 'Desactivar' : 'Reactivar' }}
+              </button>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="vacio">No hay áreas que coincidan.</li>
+      }
+    </ul>
+  }
+
+  @if (admin) {
+    <section class="tarjeta responsables">
+      <h2>Responsables</h2>
+      <p class="ayuda">Los nombres de la semilla son provisorios: corregilos acá.</p>
+
+      <ul class="lista-responsables">
+        @for (r of responsables; track r.idResponsable) {
+          <li>
+            @if (editandoResponsable?.idResponsable === r.idResponsable) {
+              <input [(ngModel)]="nombreResponsable" name="nombreResponsable" maxlength="80"
+                     aria-label="Nombre del responsable">
+              <button class="primario chico" type="button" [disabled]="guardandoResponsable"
+                      (click)="guardarResponsable()">Guardar</button>
+              <button class="secundario chico" type="button"
+                      (click)="cancelarEdicionResponsable()">Cancelar</button>
+            } @else {
+              <span class="nombre" [class.apagado-texto]="!r.activo">{{ r.nombre }}</span>
+              <span class="chip" [class.chip-off]="!r.activo">{{ r.activo ? 'Activo' : 'Inactivo' }}</span>
+              <button class="secundario chico" type="button"
+                      (click)="empezarEdicionResponsable(r)">Corregir</button>
+              <button class="secundario chico" type="button" (click)="alternarResponsable(r)">
+                {{ r.activo ? 'Desactivar' : 'Reactivar' }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (errorResponsable) {
+        <p class="error">{{ errorResponsable }}</p>
+      }
+
+      <div class="alta-responsable">
+        <label>Nuevo responsable
+          <input [(ngModel)]="nuevoResponsable" name="nuevoResponsable" maxlength="80"
+                 placeholder="Nombre y apellido">
+        </label>
+        <button class="primario" type="button" [disabled]="guardandoResponsable"
+                (click)="agregarResponsable()">Agregar</button>
+      </div>
+    </section>
+  }
+</section>

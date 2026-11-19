@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AreaService } from '../../service/area.service';
 import { AuthService } from '../../service/auth.service';
 import { ProductoService } from '../../service/producto.service';
 import { UsuarioService } from '../../service/usuario.service';
@@ -13,6 +14,7 @@ import { UsuarioService } from '../../service/usuario.service';
 })
 export class InicioComponent implements OnInit {
   productos = 0;
+  areas = 0;
   usuarios = 0;
   fecha = new Intl.DateTimeFormat('es', {
     weekday: 'long', day: 'numeric', month: 'long'
@@ -21,6 +23,7 @@ export class InicioComponent implements OnInit {
   constructor(
     public auth: AuthService,
     private productosService: ProductoService,
+    private areasService: AreaService,
     private usuariosService: UsuarioService
   ) { }
 
@@ -36,6 +39,10 @@ export class InicioComponent implements OnInit {
   ngOnInit(): void {
     this.productosService.listar().subscribe({
       next: (lista) => this.productos = lista.length,
+      error: () => undefined
+    });
+    this.areasService.listar().subscribe({
+      next: (lista) => this.areas = lista.length,
       error: () => undefined
     });
     if (this.admin) {

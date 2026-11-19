@@ -5,6 +5,7 @@ import { Producto, UnidadMedida } from '../../model/producto';
 import { AuthService } from '../../service/auth.service';
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
+import { mensajeError } from '../../utils/mensaje-error';
 
 const UNIDADES: { valor: UnidadMedida; etiqueta: string }[] = [
   { valor: 'UND', etiqueta: 'Unidad' },
@@ -65,7 +66,7 @@ export class ProductosComponent implements OnInit {
       },
       error: (e) => {
         this.cargando = false;
-        this.error = this.mensajeError(e);
+        this.error = mensajeError(e, 'No se pudo guardar. Probá de nuevo.');
       }
     });
   }
@@ -123,7 +124,7 @@ export class ProductosComponent implements OnInit {
       },
       error: (e) => {
         this.guardando = false;
-        this.error = this.mensajeError(e);
+        this.error = mensajeError(e, 'No se pudo guardar. Probá de nuevo.');
       }
     });
   }
@@ -140,7 +141,7 @@ export class ProductosComponent implements OnInit {
         this.cargar();
       },
       error: (e) => {
-        this.error = this.mensajeError(e);
+        this.error = mensajeError(e, 'No se pudo guardar. Probá de nuevo.');
       }
     });
   }
@@ -158,14 +159,4 @@ export class ProductosComponent implements OnInit {
     };
   }
 
-  private mensajeError(e: unknown): string {
-    const err = e as { error?: { mensaje?: string } | string[] | string };
-    if (Array.isArray(err?.error)) {
-      return err.error.join(' ');
-    }
-    if (typeof err?.error === 'string') {
-      return err.error;
-    }
-    return err?.error?.mensaje ?? 'No se pudo guardar. Prueba de nuevo.';
-  }
 }
