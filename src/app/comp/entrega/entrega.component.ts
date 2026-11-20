@@ -59,6 +59,24 @@ export class EntregaComponent implements OnInit {
     return this.modo === 'PERSONAL';
   }
 
+  /** Costo de la salida mientras se carga: cantidad por costo del lote elegido (RN13). */
+  get total(): number {
+    return this.lineas.reduce((suma, linea) => {
+      const lote = this.loteParaCosto(linea);
+      return suma + (Number(linea.cantidad) || 0) * (lote ? lote.costoUnitario : 0);
+    }, 0);
+  }
+
+  /** Sin lote elegido se usa el que tomaría el servidor: el que vence primero con saldo. */
+  private loteParaCosto(linea: LineaForm): LoteDisponible | undefined {
+    const elegido = this.loteDe(linea);
+    if (elegido) {
+      return elegido;
+    }
+    const cantidad = Number(linea.cantidad) || 1;
+    return linea.lotes.find(l => !l.vencido && l.saldo >= cantidad);
+  }
+
   ngOnInit(): void {
     this.modo = (this.route.snapshot.data['modo'] as 'AREA' | 'PERSONAL') ?? 'AREA';
     this.cargando = true;
@@ -226,6 +244,10 @@ export class EntregaComponent implements OnInit {
       const cantidad = Number(linea.cantidad);
       if (!this.esPersonal && linea.idArea === null) {
         this.error = `Elegí el área de destino en la línea ${indice + 1}.`;
+        return;
+      }
+      if (linea.lotes.length === 0) {
+        this.error = `${producto?.nombre ?? 'Ese producto'} no tiene saldo en ningún lote.`;
         return;
       }
       if (!cantidad || cantidad <= 0) {

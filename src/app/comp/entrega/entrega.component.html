@@ -125,6 +125,7 @@
         <button class="secundario" type="button" (click)="agregarLinea()"
                 [disabled]="!puedeAgregar">Agregar línea</button>
         <span class="meta">{{ lineas.length }} de 20 líneas</span>
+        <span class="total-linea">Total: <strong>{{ total | number:'1.2-2' }}</strong></span>
       </div>
 
       @if (error) {

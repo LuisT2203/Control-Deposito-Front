@@ -56,6 +56,16 @@
   font-size: 0.86rem;
 }
 
+.total-linea {
+  margin-left: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.total-linea strong {
+  font-size: 1.05rem;
+}
+
 .confirmacion {
   margin-top: 18px;
   display: grid;
