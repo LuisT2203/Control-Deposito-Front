@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Area } from '../../model/area';
 import { Entrega, LineaEntrega, LoteDisponible } from '../../model/entrega';
 import { Persona } from '../../model/persona';
@@ -30,6 +30,8 @@ interface LineaForm {
   styleUrl: './entrega.component.css'
 })
 export class EntregaComponent implements OnInit {
+  /** `AREA` es el circuito de todos los días; `PERSONAL`, el material de cada persona (D45). */
+  modo: 'AREA' | 'PERSONAL' = 'AREA';
   areas: Area[] = [];
   productos: Producto[] = [];
   personas: Persona[] = [];
@@ -49,10 +51,16 @@ export class EntregaComponent implements OnInit {
     private productosService: ProductoService,
     private personasService: PersonaService,
     private entregaService: EntregaService,
-    private toast: ToastService
+    private toast: ToastService,
+    private route: ActivatedRoute
   ) { }
 
+  get esPersonal(): boolean {
+    return this.modo === 'PERSONAL';
+  }
+
   ngOnInit(): void {
+    this.modo = (this.route.snapshot.data['modo'] as 'AREA' | 'PERSONAL') ?? 'AREA';
     this.cargando = true;
     this.personasService.listar().subscribe({
       next: (lista) => this.personas = lista.filter(p => p.activo),
@@ -95,6 +103,9 @@ export class EntregaComponent implements OnInit {
   }
 
   productosDisponibles(linea: LineaForm): Producto[] {
+    if (this.esPersonal) {
+      return this.productos.filter(p => !p.unaPorArea);
+    }
     const area = this.areaDe(linea);
     if (!area) {
       return this.productos;
@@ -213,6 +224,10 @@ export class EntregaComponent implements OnInit {
       }
       const producto = this.productoDe(linea);
       const cantidad = Number(linea.cantidad);
+      if (!this.esPersonal && linea.idArea === null) {
+        this.error = `Elegí el área de destino en la línea ${indice + 1}.`;
+        return;
+      }
       if (!cantidad || cantidad <= 0) {
         this.error = `La cantidad de ${producto?.nombre ?? 'la línea'} debe ser mayor que cero.`;
         return;
@@ -236,7 +251,7 @@ export class EntregaComponent implements OnInit {
       }
       lineas.push({
         idProducto: Number(linea.idProducto),
-        idArea: linea.idArea,
+        idArea: this.esPersonal ? null : linea.idArea,
         idLote: linea.idLote,
         cantidad
       });
@@ -244,6 +259,7 @@ export class EntregaComponent implements OnInit {
 
     this.guardando = true;
     this.entregaService.registrar({
+      tipo: this.modo,
       idPersona: this.idPersona,
       observacion: this.observacion.trim() || null,
       lineas

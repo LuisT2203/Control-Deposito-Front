@@ -39,6 +39,8 @@ export class EntregasComponent implements OnInit {
   productos: Producto[] = [];
 
   filtro: FiltroEntregas = { desde: '', hasta: '', idPersona: null, idArea: null, idProducto: null };
+  /** El historial muestra un circuito por vez: el de área o el del personal (D45). */
+  tipo: 'AREA' | 'PERSONAL' = 'AREA';
   entregas: EntregaResumen[] = [];
   totales: TotalEntrega[] = [];
 
@@ -83,8 +85,8 @@ export class EntregasComponent implements OnInit {
     this.seleccionada = null;
     this.detalle = null;
     forkJoin({
-      entregas: this.entregaService.listar(this.filtro),
-      totales: this.entregaService.totales(this.filtro)
+      entregas: this.entregaService.listar({ ...this.filtro, tipo: this.tipo }),
+      totales: this.entregaService.totales({ ...this.filtro, tipo: this.tipo })
     }).subscribe({
       next: ({ entregas, totales }) => {
         this.entregas = entregas;
@@ -101,6 +103,15 @@ export class EntregasComponent implements OnInit {
   /** Vuelve al mes en curso, que es el estado con el que se entra a la pantalla. */
   reiniciar(): void {
     this.esteMes();
+    this.cargar();
+  }
+
+  cambiarVista(tipo: 'AREA' | 'PERSONAL'): void {
+    if (this.tipo === tipo) {
+      return;
+    }
+    this.tipo = tipo;
+    this.filtro.idArea = null;
     this.cargar();
   }
 

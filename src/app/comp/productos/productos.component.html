@@ -52,7 +52,8 @@
   <div class="barra">
     <label class="buscar">
       <span class="sr">Buscar producto</span>
-      <input [(ngModel)]="filtro" name="filtro" placeholder="Buscar por nombre">
+      <input [(ngModel)]="filtro" name="filtro" placeholder="Buscar por nombre"
+             (ngModelChange)="pagina = 1">
     </label>
     @if (admin) {
       <label class="casilla">
@@ -70,7 +71,7 @@
     <p class="ayuda">Cargando productos…</p>
   } @else {
     <ul class="lista">
-      @for (p of visibles; track p.idProducto) {
+      @for (p of paginados; track p.idProducto) {
         <li [class.apagado]="!p.activo">
           <div class="datos">
             <strong>{{ p.nombre }}</strong>
@@ -102,5 +103,15 @@
         <li class="vacio">No hay productos que coincidan.</li>
       }
     </ul>
+
+    @if (visibles.length > 0) {
+      <div class="paginacion">
+        <button class="secundario chico" type="button" (click)="cambiarPagina(-1)"
+                [disabled]="pagina <= 1">Anterior</button>
+        <span class="meta">{{ rango }} · página {{ pagina }} de {{ totalPaginas }}</span>
+        <button class="secundario chico" type="button" (click)="cambiarPagina(1)"
+                [disabled]="pagina >= totalPaginas">Siguiente</button>
+      </div>
+    }
   }
 </section>

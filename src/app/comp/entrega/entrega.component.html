@@ -2,10 +2,15 @@
   <header class="cabecera">
     <div>
       <p class="eyebrow">Salida del depósito</p>
-      <h1>Entrega</h1>
+      <h1>{{ esPersonal ? 'Entrega al personal' : 'Entrega de área' }}</h1>
       <p class="ayuda">
-        Una sola entrega puede llevar varios productos a varias áreas. El área va en cada
-        línea: seis papeles para seis baños son una entrega, no seis.
+        @if (esPersonal) {
+          Material para la persona, no para un área. No abre período y no incluye papel
+          higiénico, papel toalla ni jabón: esos van siempre por área.
+        } @else {
+          Una sola entrega puede llevar varios productos a varias áreas. El área va en cada
+          línea: seis papeles para seis baños son una entrega, no seis.
+        }
       </p>
     </div>
   </header>
@@ -60,15 +65,17 @@
           <fieldset class="linea">
             <legend>{{ etiquetaLinea(linea, $index) }}</legend>
 
-            <label>Área
-              <select [(ngModel)]="linea.idArea" [name]="'area' + $index"
-                      (ngModelChange)="areaCambio(linea)">
-                <option [ngValue]="null">Sin área (para la persona)</option>
-                @for (a of areas; track a.idArea) {
-                  <option [ngValue]="a.idArea">{{ a.nombre }}</option>
-                }
-              </select>
-            </label>
+            @if (!esPersonal) {
+              <label>Área
+                <select [(ngModel)]="linea.idArea" [name]="'area' + $index"
+                        (ngModelChange)="areaCambio(linea)">
+                  <option [ngValue]="null">Elegir área</option>
+                  @for (a of areas; track a.idArea) {
+                    <option [ngValue]="a.idArea">{{ a.nombre }}</option>
+                  }
+                </select>
+              </label>
+            }
 
             <label>Producto
               <select [(ngModel)]="linea.idProducto" [name]="'producto' + $index"
@@ -126,7 +133,7 @@
 
       <div class="acciones">
         <button class="primario" type="submit" [disabled]="guardando">
-          {{ guardando ? 'Registrando…' : 'Registrar entrega' }}
+          {{ guardando ? 'Registrando…' : (esPersonal ? 'Registrar entrega al personal' : 'Registrar entrega') }}
         </button>
       </div>
     </form>

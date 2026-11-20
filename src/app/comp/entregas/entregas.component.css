@@ -2,6 +2,30 @@
   margin-top: 18px;
 }
 
+.pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.pestanas button {
+  min-height: 44px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pestanas button.on {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+}
+
 .grilla {
   display: grid;
   gap: 12px;

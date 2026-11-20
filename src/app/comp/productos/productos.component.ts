@@ -28,6 +28,8 @@ export class ProductosComponent implements OnInit {
   unidades = UNIDADES;
   filtro = '';
   incluirInactivos = false;
+  pagina = 1;
+  porPagina = 10;
   cargando = false;
   guardando = false;
   formAbierto = false;
@@ -51,6 +53,31 @@ export class ProductosComponent implements OnInit {
     return this.productos.filter(p =>
       (verInactivos || p.activo) && (!texto || p.nombre.toLowerCase().includes(texto))
     );
+  }
+
+  get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.visibles.length / this.porPagina));
+  }
+
+  /** La lista se pagina de a diez: con el catálogo real, 46 fichas no se leen de un tirón. */
+  get paginados(): Producto[] {
+    const pagina = Math.min(this.pagina, this.totalPaginas);
+    const desde = (pagina - 1) * this.porPagina;
+    return this.visibles.slice(desde, desde + this.porPagina);
+  }
+
+  get rango(): string {
+    if (!this.visibles.length) {
+      return '0 de 0';
+    }
+    const pagina = Math.min(this.pagina, this.totalPaginas);
+    const desde = (pagina - 1) * this.porPagina + 1;
+    const hasta = Math.min(desde + this.porPagina - 1, this.visibles.length);
+    return `${desde} a ${hasta} de ${this.visibles.length}`;
+  }
+
+  cambiarPagina(delta: number): void {
+    this.pagina = Math.min(Math.max(1, this.pagina + delta), this.totalPaginas);
   }
 
   ngOnInit(): void {

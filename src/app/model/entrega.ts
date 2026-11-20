@@ -34,6 +34,8 @@ export interface MovimientoEntrega {
 
 export interface Entrega {
   idEntrega?: number;
+  /** `AREA` abre período; `PERSONAL` no lleva destino y no toca períodos (D45). */
+  tipo?: 'AREA' | 'PERSONAL';
   fecha?: string;
   usuario?: string;
   /** Quien recibe: clave del catálogo de personal (D43). */
@@ -49,6 +51,7 @@ export interface Entrega {
 /** Una fila del historial: la cabecera con cuántas líneas y destinos tiene. */
 export interface EntregaResumen {
   idEntrega: number;
+  tipo: 'AREA' | 'PERSONAL';
   fecha: string;
   idPersona: number;
   receptor: string;
@@ -68,6 +71,7 @@ export interface TotalEntrega {
 }
 
 export interface FiltroEntregas {
+  tipo?: 'AREA' | 'PERSONAL' | null;
   desde?: string | null;
   hasta?: string | null;
   idPersona?: number | null;

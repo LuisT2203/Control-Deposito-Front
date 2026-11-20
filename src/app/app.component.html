@@ -17,7 +17,9 @@
       <a routerLink="/inicio" routerLinkActive="on">Inicio</a>
       <a routerLink="/productos" routerLinkActive="on">Productos</a>
       <a routerLink="/areas" routerLinkActive="on">Áreas</a>
-      <a routerLink="/entregas" routerLinkActive="on">Entregas</a>
+      <a routerLink="/entregas/nueva" routerLinkActive="on">Entrega de área</a>
+      <a routerLink="/entregas/personal" routerLinkActive="on">Al personal</a>
+      <a routerLink="/entregas" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Historial</a>
       <a routerLink="/bajas" routerLinkActive="on">Baja</a>
       @if (auth.esAdmin()) {
         <a routerLink="/ingresos" routerLinkActive="on">Ingreso</a>

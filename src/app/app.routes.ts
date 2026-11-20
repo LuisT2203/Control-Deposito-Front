@@ -22,6 +22,7 @@ export const routes: Routes = [
   { path: 'areas', component: AreasComponent, canActivate: [authGuard] },
   { path: 'entregas', component: EntregasComponent, canActivate: [authGuard] },
   { path: 'entregas/nueva', component: EntregaComponent, canActivate: [authGuard] },
+  { path: 'entregas/personal', component: EntregaComponent, canActivate: [authGuard], data: { modo: 'PERSONAL' } },
   { path: 'bajas', component: BajasComponent, canActivate: [authGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'inicio' }

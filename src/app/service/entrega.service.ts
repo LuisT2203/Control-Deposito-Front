@@ -45,6 +45,9 @@ export class EntregaService {
 
   private parametros(filtro: FiltroEntregas): Record<string, string> {
     const params: Record<string, string> = {};
+    if (filtro.tipo) {
+      params['tipo'] = filtro.tipo;
+    }
     if (filtro.desde) {
       params['desde'] = filtro.desde;
     }

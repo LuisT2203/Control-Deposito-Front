@@ -12,6 +12,13 @@
   </header>
 
   <form class="tarjeta filtros" (ngSubmit)="cargar()">
+    <div class="pestanas" role="tablist" aria-label="Tipo de entrega">
+      <button type="button" role="tab" [attr.aria-selected]="tipo === 'AREA'"
+              [class.on]="tipo === 'AREA'" (click)="cambiarVista('AREA')">De área</button>
+      <button type="button" role="tab" [attr.aria-selected]="tipo === 'PERSONAL'"
+              [class.on]="tipo === 'PERSONAL'" (click)="cambiarVista('PERSONAL')">Al personal</button>
+    </div>
+
     <div class="grilla">
       <label>Persona
         <select [(ngModel)]="filtro.idPersona" name="idPersona">
@@ -23,7 +30,7 @@
       </label>
 
       <label>Área
-        <select [(ngModel)]="filtro.idArea" name="idArea">
+        <select [(ngModel)]="filtro.idArea" name="idArea" [disabled]="tipo === 'PERSONAL'">
           <option [ngValue]="null">Todas las áreas</option>
           @for (a of areas; track a.idArea) {
             <option [ngValue]="a.idArea">{{ a.nombre }}</option>
