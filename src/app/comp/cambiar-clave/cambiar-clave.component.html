@@ -1,0 +1,44 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">{{ obligatorio ? 'Primer ingreso' : 'Tu cuenta' }}</p>
+      <h1>{{ obligatorio ? 'Elegí una clave nueva' : 'Cambiar la clave' }}</h1>
+      <p class="ayuda">
+        @if (obligatorio) {
+          Entraste con una clave temporal. Antes de seguir, elegí una clave que solo vos conozcas.
+        } @else {
+          La clave se guarda cifrada. Para cambiarla hace falta la actual.
+        }
+      </p>
+    </div>
+  </header>
+
+  <form class="tarjeta formulario" (ngSubmit)="guardar()">
+    <label>Clave actual
+      <input [(ngModel)]="claveActual" name="claveActual" type="password"
+             autocomplete="current-password" required>
+    </label>
+
+    <label>Clave nueva
+      <input [(ngModel)]="claveNueva" name="claveNueva" type="password"
+             autocomplete="new-password" minlength="10" required>
+    </label>
+
+    <label>Repetir la clave nueva
+      <input [(ngModel)]="repetir" name="repetir" type="password"
+             autocomplete="new-password" minlength="10" required>
+    </label>
+
+    <p class="nota">Mínimo 10 caracteres. La clave nueva tiene que ser distinta de la actual.</p>
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    <div class="acciones">
+      <button class="primario" type="submit" [disabled]="guardando">
+        {{ guardando ? 'Guardando…' : 'Guardar la clave nueva' }}
+      </button>
+    </div>
+  </form>
+</section>

@@ -28,7 +28,7 @@
       <tbody>
         @for (u of usuarios; track u.id) {
           <tr>
-            <td class="nw"><b>{{ u.usuario }}</b>@if (esYo(u)) { <small class="mute"> (tú)</small> }</td>
+            <td class="nw"><b>{{ u.usuario }}</b>@if (esYo(u)) { <small class="mute"> (tú)</small> }@if (u.debeCambiarClave) { <small class="mute"> · clave temporal</small> }</td>
             <td class="nw {{ u.estado ? 'ok' : 'mal' }}">{{ u.estado ? 'Activo' : 'Inactivo' }}</td>
             <td>
               <input [(ngModel)]="claves[u.id!]" [name]="'clave' + u.id" type="password" placeholder="Mínimo 10" autocomplete="new-password">

@@ -1,0 +1,81 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Solo la administradora</p>
+      <h1>Corrección de conteo</h1>
+      <p class="ayuda">
+        Un movimiento no se edita ni se borra: se corrige con un ajuste que queda en el
+        kárdex con su observación. El original queda intacto.
+      </p>
+    </div>
+  </header>
+
+  <form class="tarjeta formulario" (ngSubmit)="guardar()">
+    <label>Producto
+      <select [(ngModel)]="form.idProducto" name="idProducto" (ngModelChange)="productoCambio()">
+        <option [ngValue]="null">Elegir producto</option>
+        @for (p of productos; track p.idProducto) {
+          <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="fila">
+      <label>Tipo de ajuste
+        <select [(ngModel)]="form.tipo" name="tipo">
+          <option value="AJUSTE_MAS">Suma · había más de lo registrado</option>
+          <option value="AJUSTE_MENOS">Resta · falta stock</option>
+        </select>
+      </label>
+
+      <label>Cantidad
+        <input [(ngModel)]="form.cantidad" name="cantidad" type="number" min="0.01" step="0.01"
+               inputmode="decimal">
+      </label>
+    </div>
+
+    <label>Lote
+      <select [(ngModel)]="form.idLote" name="idLote" [disabled]="!form.idProducto || cargandoLotes">
+        <option [ngValue]="null">
+          {{ cargandoLotes ? 'Cargando lotes…' : 'Elegir lote' }}
+        </option>
+        @for (l of lotes; track l.idLote) {
+          <option [ngValue]="l.idLote">{{ etiquetaLote(l) }}</option>
+        }
+      </select>
+    </label>
+
+    @if (form.idProducto && !cargandoLotes) {
+      @if (exigeLote) {
+        <p class="nota">
+          El ajuste va al lote elegido, así el saldo del lote sigue coincidiendo con el del producto.
+        </p>
+      } @else {
+        <p class="nota">Este producto todavía no tiene lotes: el ajuste se aplica a su total.</p>
+      }
+    }
+
+    <label>Observación (obligatoria)
+      <input [(ngModel)]="form.observacion" name="observacion" maxlength="255"
+             placeholder="En el conteo del viernes aparecieron dos paquetes">
+    </label>
+
+    @if (form.idProducto) {
+      <p class="nota">
+        Saldo actual:
+        <strong>{{ saldoActual | number:'1.0-2' }} {{ productoDe?.unidad }}</strong>
+      </p>
+    }
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    <div class="acciones">
+      <button class="primario" type="submit" [disabled]="guardando">
+        {{ guardando ? 'Registrando…' : 'Registrar ajuste' }}
+      </button>
+      <a class="secundario" routerLink="/productos">Ver el kárdex</a>
+    </div>
+  </form>
+</section>

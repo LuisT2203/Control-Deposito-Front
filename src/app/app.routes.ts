@@ -2,7 +2,9 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './admin.guard';
 import { authGuard } from './auth.guard';
 import { AreasComponent } from './comp/areas/areas.component';
+import { AjustesComponent } from './comp/ajustes/ajustes.component';
 import { BajasComponent } from './comp/bajas/bajas.component';
+import { CambiarClaveComponent } from './comp/cambiar-clave/cambiar-clave.component';
 import { EntregaComponent } from './comp/entrega/entrega.component';
 import { EntregasComponent } from './comp/entregas/entregas.component';
 import { IngresoComponent } from './comp/ingreso/ingreso.component';
@@ -16,6 +18,7 @@ import { UsuariosComponent } from './comp/usuarios/usuarios.component';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: 'login', component: LoginComponent },
+  { path: 'clave', component: CambiarClaveComponent, canActivate: [authGuard] },
   { path: 'inicio', component: InicioComponent, canActivate: [authGuard] },
   { path: 'productos', component: ProductosComponent, canActivate: [authGuard] },
   { path: 'productos/:id/kardex', component: KardexComponent, canActivate: [authGuard] },
@@ -26,6 +29,7 @@ export const routes: Routes = [
   { path: 'entregas/nueva', component: EntregaComponent, canActivate: [authGuard] },
   { path: 'entregas/personal', component: EntregaComponent, canActivate: [authGuard], data: { modo: 'PERSONAL' } },
   { path: 'bajas', component: BajasComponent, canActivate: [authGuard] },
+  { path: 'ajustes', component: AjustesComponent, canActivate: [authGuard, adminGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'inicio' }
 ];

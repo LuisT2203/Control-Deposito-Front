@@ -41,3 +41,26 @@ export interface DevolucionResultado {
   observacion: string;
   idMovimientoBaja?: number | null;
 }
+
+/** Corrección de un conteo: no edita el movimiento, agrega uno nuevo (RN31). */
+export interface Ajuste {
+  idProducto: number;
+  idLote?: number | null;
+  tipo: 'AJUSTE_MAS' | 'AJUSTE_MENOS';
+  cantidad: number;
+  observacion: string;
+}
+
+export interface AjusteResultado {
+  idMovimiento: number;
+  idProducto: number;
+  producto: string;
+  idLote?: number | null;
+  cantidad: number;
+  costoUnitario?: number | null;
+  tipo: 'AJUSTE_MAS' | 'AJUSTE_MENOS';
+  saldoDespues: number;
+  fecha: string;
+  usuario: string;
+  observacion: string;
+}

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { apiUrl } from '../api-url';
 import { AuthResponse } from '../model/auth';
+import { Usuario } from '../model/usuario';
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +30,7 @@ export class AuthService {
     localStorage.removeItem('inv_token');
     localStorage.removeItem('inv_refresh');
     localStorage.removeItem('inv_usuario');
+    localStorage.removeItem('inv_cambiar_clave');
   }
 
   isLoggedIn(): boolean {
@@ -65,9 +67,29 @@ export class AuthService {
     return localStorage.getItem('inv_refresh');
   }
 
+  /** El servidor exige el cambio al primer ingreso o después de un reseteo (RNF04). */
+  debeCambiarClave(): boolean {
+    return localStorage.getItem('inv_cambiar_clave') === '1';
+  }
+
+  cambiarClavePropia(claveActual: string, claveNueva: string): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.baseURL}/mi-clave`, { claveActual, claveNueva }).pipe(
+      tap(() => this.marcarClaveCambiada())
+    );
+  }
+
+  marcarClaveCambiada(): void {
+    localStorage.removeItem('inv_cambiar_clave');
+  }
+
   private guardar(resp: AuthResponse): void {
     localStorage.setItem('inv_token', resp.token);
     localStorage.setItem('inv_refresh', resp.refreshToken);
     localStorage.setItem('inv_usuario', resp.usuario);
+    if (resp.debeCambiarClave) {
+      localStorage.setItem('inv_cambiar_clave', '1');
+    } else {
+      localStorage.removeItem('inv_cambiar_clave');
+    }
   }
 }

@@ -18,7 +18,7 @@ export class LoginComponent {
 
   constructor(private auth: AuthService, private router: Router) {
     if (this.auth.isLoggedIn()) {
-      this.router.navigate(['/inicio']);
+      this.router.navigate([this.auth.debeCambiarClave() ? '/clave' : '/inicio']);
     }
   }
 
@@ -30,7 +30,7 @@ export class LoginComponent {
     }
     this.cargando = true;
     this.auth.login(this.usuario.trim(), this.clave).subscribe({
-      next: () => this.router.navigate(['/inicio']),
+      next: () => this.router.navigate([this.auth.debeCambiarClave() ? '/clave' : '/inicio']),
       error: (e: { status?: number }) => {
         this.cargando = false;
         this.error = e?.status === 0

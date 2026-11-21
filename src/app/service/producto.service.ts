@@ -53,9 +53,11 @@ export class ProductoService {
     );
   }
 
-  /** Lotes con saldo del producto, del que vence primero al último (RN23). */
-  lotes(id: number): Observable<LoteDisponible[]> {
-    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}/lotes`).pipe(
+  /** Lotes del producto, del que vence primero al último (RN23). */
+  lotes(id: number, incluirSinSaldo = false): Observable<LoteDisponible[]> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}/lotes`, {
+      params: { incluirSinSaldo }
+    }).pipe(
       map(resp => (resp.object as LoteDisponible[]) ?? [])
     );
   }
