@@ -107,6 +107,82 @@
     }
   </div>
 
+  <section class="alertas" aria-labelledby="titulo-alertas">
+    <header class="alertas-cabecera">
+      <h2 id="titulo-alertas">Qué comprar y qué revisar</h2>
+      <p class="ayuda">Sale del saldo de los movimientos; nada se guarda.</p>
+    </header>
+
+    @if (cargandoAlertas) {
+      <p class="ayuda">Revisando el depósito…</p>
+    } @else if (sinAlertas) {
+      <p class="todo-bien">Todo en orden: no hay stock bajo ni lotes por vencer.</p>
+    } @else {
+      <div class="bloques">
+        @if (alertas.stockBajo.length) {
+          <article class="bloque">
+            <h3>Stock en el mínimo <span class="cuenta">{{ alertas.stockBajo.length }}</span></h3>
+            <ul>
+              @for (a of alertas.stockBajo; track a.idProducto) {
+                <li>
+                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.nombre }}</a>
+                  <span class="detalle">
+                    {{ a.stock | number:'1.0-2' }} {{ a.unidad }} de
+                    {{ a.stockMinimo | number:'1.0-2' }}
+                    @if (a.faltante > 0) {
+                      · faltan {{ a.faltante | number:'1.0-2' }}
+                    } @else {
+                      · justo en el mínimo
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+
+        @if (alertas.porVencer.length) {
+          <article class="bloque">
+            <h3>Por vencer (60 días) <span class="cuenta">{{ alertas.porVencer.length }}</span></h3>
+            <ul>
+              @for (a of alertas.porVencer; track a.idLote) {
+                <li>
+                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.producto }}</a>
+                  <span class="detalle">
+                    lote {{ a.idLote }} · quedan {{ a.saldo | number:'1.0-2' }} {{ a.unidad }} ·
+                    @if (a.dias === 0) {
+                      vence hoy
+                    } @else {
+                      vence en {{ a.dias }} días ({{ a.fechaVencimiento }})
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+
+        @if (alertas.vencidos.length) {
+          <article class="bloque vencido">
+            <h3>Vencidos con saldo <span class="cuenta">{{ alertas.vencidos.length }}</span></h3>
+            <ul>
+              @for (a of alertas.vencidos; track a.idLote) {
+                <li>
+                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.producto }}</a>
+                  <span class="detalle">
+                    lote {{ a.idLote }} · {{ a.saldo | number:'1.0-2' }} {{ a.unidad }} ·
+                    venció hace {{ -a.dias }} días ({{ a.fechaVencimiento }})
+                  </span>
+                </li>
+              }
+            </ul>
+            <p class="aviso-vencido">Un producto vencido no se usa: se da de baja con motivo «Vencimiento».</p>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
   <aside class="nota">
     <h2>Cómo funciona</h2>
     <p>
