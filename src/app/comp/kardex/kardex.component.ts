@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MotivoBaja, Movimiento, TipoMovimiento } from '../../model/movimiento';
 import { Producto } from '../../model/producto';
 import { ProductoService } from '../../service/producto.service';
@@ -42,6 +42,7 @@ export class KardexComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private productosService: ProductoService
   ) { }
 
@@ -96,5 +97,20 @@ export class KardexComponent implements OnInit {
     this.desde = '';
     this.hasta = '';
     this.cargar();
+  }
+
+  /** Cada movimiento abre el documento que lo originó. */
+  abrible(m: Movimiento): boolean {
+    return !!(m.idEntrega || m.idIngreso);
+  }
+
+  abrir(m: Movimiento): void {
+    if (m.idEntrega) {
+      this.router.navigate(['/entregas'], { queryParams: { ver: m.idEntrega } });
+      return;
+    }
+    if (m.idIngreso) {
+      this.router.navigate(['/ingresos', m.idIngreso]);
+    }
   }
 }

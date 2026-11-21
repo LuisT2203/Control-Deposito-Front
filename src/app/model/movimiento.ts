@@ -23,6 +23,9 @@ export interface Movimiento {
   fechaVencimiento?: string | null;
   idArea?: number | null;
   area?: string | null;
+  /** Documento que originó el movimiento: la entrega o el ingreso. */
+  idEntrega?: number | null;
+  idIngreso?: number | null;
   usuario?: string | null;
   observacion?: string | null;
 }

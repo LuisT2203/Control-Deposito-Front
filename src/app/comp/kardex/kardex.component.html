@@ -47,7 +47,12 @@
   } @else {
     <ul class="movimientos">
       @for (m of movimientos; track m.idMovimiento) {
-        <li>
+        <li [class.mov-click]="abrible(m)"
+            [attr.role]="abrible(m) ? 'button' : null"
+            [attr.tabindex]="abrible(m) ? 0 : null"
+            [attr.aria-label]="abrible(m) ? 'Abrir el documento de este movimiento' : null"
+            (click)="abrir(m)"
+            (keydown.enter)="abrir(m)">
           <div class="cuando">
             <span class="tipo" [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
               {{ nombreTipo(m.tipo) }}
@@ -65,6 +70,8 @@
               @if (m.area) { · {{ m.area }} }
               @if (m.usuario) { · {{ m.usuario }} }
               @if (m.motivo) { · {{ etiquetaMotivo(m.motivo) }} }
+              @if (m.idEntrega) { · ver la entrega }
+              @if (m.idIngreso) { · ver el ingreso }
             </span>
             @if (m.observacion) {
               <span class="observacion">{{ m.observacion }}</span>

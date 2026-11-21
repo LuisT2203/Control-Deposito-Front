@@ -1,0 +1,61 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Comprobante de ingreso</p>
+      <h1>Ingreso {{ ingreso?.idIngreso ?? '' }}</h1>
+      <p class="ayuda">
+        Lo que entró al depósito con su costo y su vencimiento. Cada línea es un lote.
+      </p>
+    </div>
+    <a class="secundario" routerLink="/productos">Volver a productos</a>
+  </header>
+
+  @if (cargando) {
+    <p class="ayuda">Abriendo el ingreso…</p>
+  } @else if (error) {
+    <p class="error">{{ error }}</p>
+  } @else if (ingreso) {
+    <div class="resumen">
+      <div>
+        <span class="meta">Fecha</span>
+        <strong>{{ ingreso.fecha }}</strong>
+      </div>
+      <div>
+        <span class="meta">Registró</span>
+        <strong>{{ ingreso.usuario }}</strong>
+      </div>
+      <div>
+        <span class="meta">Total</span>
+        <strong>{{ total | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+
+    @if (ingreso.observacion) {
+      <p class="meta">{{ ingreso.observacion }}</p>
+    }
+
+    <ul class="lotes">
+      @for (lote of ingreso.lotes; track lote.idLote) {
+        <li>
+          <div class="datos">
+            <strong>{{ lote.producto }}</strong>
+            <span class="meta">
+              lote {{ lote.idLote }}
+              @if (lote.fechaVencimiento) { · vence {{ lote.fechaVencimiento }} }
+            </span>
+          </div>
+          <div class="cifra">
+            <strong>{{ lote.cantidad | number:'1.0-2' }}</strong>
+            <span class="meta">× {{ lote.costoUnitario | number:'1.2-2' }}</span>
+          </div>
+          <div class="cifra">
+            <strong>{{ lote.cantidad * lote.costoUnitario | number:'1.2-2' }}</strong>
+            <span class="meta">costo</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="vacio">Este ingreso no tiene lotes.</li>
+      }
+    </ul>
+  }
+</section>

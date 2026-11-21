@@ -69,6 +69,18 @@ export class IngresoComponent implements OnInit {
     return this.productoDe(linea)?.controlaVencimiento ?? false;
   }
 
+  /** El ingreso siempre crea un lote nuevo: conviene que quien carga lo sepa. */
+  avisoLote(linea: LineaForm): string {
+    const producto = this.productoDe(linea);
+    if (!producto) {
+      return '';
+    }
+    const stock = Number(producto.stock) || 0;
+    return stock > 0
+      ? `Ya hay ${stock} ${producto.unidad} en stock. Este ingreso crea un lote nuevo.`
+      : 'Sin saldo: este ingreso crea el primer lote.';
+  }
+
   agregarLinea(): void {
     if (this.puedeAgregar) {
       this.lineas = [...this.lineas, this.lineaVacia()];

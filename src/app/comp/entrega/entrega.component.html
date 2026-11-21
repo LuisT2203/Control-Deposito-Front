@@ -47,7 +47,8 @@
     <form class="tarjeta formulario" (ngSubmit)="guardar()">
       <div class="fila">
         <label>Recibe
-          <select [(ngModel)]="idPersona" name="idPersona" required>
+          <select [(ngModel)]="idPersona" name="idPersona" required
+                  (ngModelChange)="personaCambio()">
             <option [ngValue]="null">Elegir persona</option>
             @for (p of personas; track p.idPersona) {
               <option [ngValue]="p.idPersona">{{ p.nombre }}</option>
@@ -60,6 +61,20 @@
         </label>
       </div>
 
+      @if (!esPersonal) {
+        <label class="casilla">
+          <input type="checkbox" [(ngModel)]="verTodasAreas" name="verTodas"
+                 (ngModelChange)="verTodasCambio()">
+          Ver todas las áreas, no solo las de la persona
+        </label>
+        @if (sinAreasPropias) {
+          <p class="nota-linea alerta">
+            Esta persona no tiene áreas a cargo. Usá «Entrega al personal» o marcá
+            «Ver todas las áreas».
+          </p>
+        }
+      }
+
       <div class="lineas">
         @for (linea of lineas; track $index) {
           <fieldset class="linea">
@@ -70,7 +85,7 @@
                 <select [(ngModel)]="linea.idArea" [name]="'area' + $index"
                         (ngModelChange)="areaCambio(linea)">
                   <option [ngValue]="null">Elegir área</option>
-                  @for (a of areas; track a.idArea) {
+                  @for (a of areasDisponibles; track a.idArea) {
                     <option [ngValue]="a.idArea">{{ a.nombre }}</option>
                   }
                 </select>
@@ -90,10 +105,12 @@
             <label>Lote
               <select [(ngModel)]="linea.idLote" [name]="'lote' + $index">
                 <option [ngValue]="null">
-                  {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Automático (vence primero)' }}
+                  {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Elegir lote' }}
                 </option>
                 @for (l of linea.lotes; track l.idLote) {
-                  <option [ngValue]="l.idLote" [disabled]="l.vencido">{{ etiquetaLote(l) }}</option>
+                  <option [ngValue]="l.idLote" [disabled]="l.vencido">
+                    {{ etiquetaLote(l) }}{{ l.idLote === loteSugerido(linea)?.idLote ? ' (vence primero)' : '' }}
+                  </option>
                 }
               </select>
             </label>

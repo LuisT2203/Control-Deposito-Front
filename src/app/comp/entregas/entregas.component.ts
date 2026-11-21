@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Area } from '../../model/area';
 import { Entrega, EntregaResumen, FiltroEntregas, MovimientoEntrega, TotalEntrega } from '../../model/entrega';
@@ -62,13 +62,25 @@ export class EntregasComponent implements OnInit {
     private productosService: ProductoService,
     private entregaService: EntregaService,
     private movimientoEspecial: MovimientoEspecialService,
-    private toast: ToastService
+    private toast: ToastService,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
     this.esteMes();
     this.cargarCatalogos();
-    this.cargar();
+    const ver = Number(this.route.snapshot.queryParamMap.get('ver'));
+    if (!ver) {
+      this.cargar();
+      return;
+    }
+    this.entregaService.detalle(ver).subscribe({
+      next: (detalle) => {
+        this.tipo = detalle.tipo === 'PERSONAL' ? 'PERSONAL' : 'AREA';
+        this.cargar({ id: ver, detalle });
+      },
+      error: () => this.cargar()
+    });
   }
 
   get hayFiltro(): boolean {
@@ -79,7 +91,8 @@ export class EntregasComponent implements OnInit {
     return (this.detalle?.movimientos ?? []).reduce((suma, m) => suma + m.cantidad * m.costoUnitario, 0);
   }
 
-  cargar(): void {
+  /** `abrir` deja el detalle listo cuando se llega desde el kárdex. */
+  cargar(abrir?: { id: number; detalle: Entrega }): void {
     this.cargando = true;
     this.error = '';
     this.seleccionada = null;
@@ -92,6 +105,10 @@ export class EntregasComponent implements OnInit {
         this.entregas = entregas;
         this.totales = totales;
         this.cargando = false;
+        if (abrir) {
+          this.seleccionada = abrir.id;
+          this.detalle = abrir.detalle;
+        }
       },
       error: (e) => {
         this.cargando = false;

@@ -54,7 +54,6 @@
                 }
               </select>
             </label>
-
             <label>Cantidad
               <input [(ngModel)]="linea.cantidad" [name]="'cantidad' + $index"
                      type="number" min="0.01" step="0.01" inputmode="decimal">
@@ -73,6 +72,10 @@
 
             <button class="secundario quitar" type="button" (click)="quitarLinea($index)"
                     aria-label="Quitar esta línea">Quitar</button>
+
+            @if (linea.idProducto) {
+              <p class="nota-lote">{{ avisoLote(linea) }}</p>
+            }
           </fieldset>
         }
       </div>

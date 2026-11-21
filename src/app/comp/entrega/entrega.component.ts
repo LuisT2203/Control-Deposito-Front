@@ -38,6 +38,8 @@ export class EntregaComponent implements OnInit {
   lineas: LineaForm[] = [this.lineaVacia()];
   /** Quien recibe se elige del catálogo, no se escribe (D43). */
   idPersona: number | null = null;
+  /** Salida para el caso raro: entregar en un área que no es de esa persona. */
+  verTodasAreas = false;
   observacion = '';
   cargando = false;
   guardando = false;
@@ -70,11 +72,48 @@ export class EntregaComponent implements OnInit {
   /** Sin lote elegido se usa el que tomaría el servidor: el que vence primero con saldo. */
   private loteParaCosto(linea: LineaForm): LoteDisponible | undefined {
     const elegido = this.loteDe(linea);
-    if (elegido) {
-      return elegido;
-    }
+    return elegido ?? this.loteSugerido(linea);
+  }
+
+  /** El primero que vence con saldo suficiente: el que el sistema sugiere (RN23). */
+  loteSugerido(linea: LineaForm): LoteDisponible | undefined {
     const cantidad = Number(linea.cantidad) || 1;
     return linea.lotes.find(l => !l.vencido && l.saldo >= cantidad);
+  }
+
+  get areasPropias(): Area[] {
+    return this.areas.filter(a => a.idPersona === this.idPersona);
+  }
+
+  get areasDisponibles(): Area[] {
+    return this.verTodasAreas ? this.areas : this.areasPropias;
+  }
+
+  get sinAreasPropias(): boolean {
+    return !this.esPersonal && this.idPersona !== null && this.areasPropias.length === 0;
+  }
+
+  /** Al cambiar la persona, las líneas que apuntaban a áreas ajenas se vacían. */
+  personaCambio(): void {
+    this.verTodasAreas = false;
+    this.revalidarAreas();
+  }
+
+  verTodasCambio(): void {
+    this.revalidarAreas();
+  }
+
+  private revalidarAreas(): void {
+    const validas = new Set(this.areasDisponibles.map(a => a.idArea));
+    for (const linea of this.lineas) {
+      if (linea.idArea !== null && !validas.has(linea.idArea)) {
+        linea.idArea = null;
+        linea.idProducto = null;
+        linea.idLote = null;
+        linea.lotes = [];
+        linea.cantidad = null;
+      }
+    }
   }
 
   ngOnInit(): void {

@@ -114,6 +114,16 @@
   padding: 26px;
 }
 
+.mov-click {
+  cursor: pointer;
+}
+
+.mov-click:hover,
+.mov-click:focus-visible {
+  border-color: var(--verde-oscuro);
+  outline: none;
+}
+
 .chip {
   padding: 4px 10px;
   border-radius: 999px;

@@ -19,4 +19,10 @@ export class IngresoService {
       map(resp => resp.object as Ingreso)
     );
   }
+
+  detalle(id: number): Observable<Ingreso> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}`).pipe(
+      map(resp => resp.object as Ingreso)
+    );
+  }
 }
