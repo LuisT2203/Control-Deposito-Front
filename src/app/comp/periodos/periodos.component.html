@@ -1,0 +1,131 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Consultas</p>
+      <h1>Períodos por área</h1>
+      <p class="ayuda">
+        Cada entrega abre un período y la entrega siguiente lo cierra. La duración son
+        los días de calendario entre las dos fechas.
+      </p>
+    </div>
+    <a class="secundario" routerLink="/entregas">Ver entregas</a>
+  </header>
+
+  <div class="tarjeta filtros">
+    <div class="fila">
+      <label>Área
+        <select [(ngModel)]="idArea" name="idArea" (ngModelChange)="areaCambio()">
+          @for (a of areas; track a.idArea) {
+            <option [ngValue]="a.idArea">{{ a.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Producto
+        <select [(ngModel)]="idProducto" name="idProducto" (ngModelChange)="cargar()">
+          <option [ngValue]="null">Todos los del área</option>
+          @for (p of productosDelArea; track p.idProducto) {
+            <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  @if (cerrando) {
+    <form class="tarjeta cierre" (ngSubmit)="confirmarCierre()">
+      <h2>Cerrar el período de {{ cerrando.producto }}</h2>
+      <p class="ayuda">
+        Empezó el {{ cerrando.fechaInicio }} y se cierra hoy. Queda registrado a tu nombre.
+      </p>
+      <label>Motivo
+        <input [(ngModel)]="motivo" name="motivo" maxlength="255"
+               placeholder="Baño clausurado por refacción">
+      </label>
+      @if (errorCierre) {
+        <p class="error">{{ errorCierre }}</p>
+      }
+      <div class="acciones">
+        <button class="primario" type="submit" [disabled]="guardando">
+          {{ guardando ? 'Cerrando…' : 'Cerrar período' }}
+        </button>
+        <button class="secundario" type="button" (click)="cancelarCierre()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  @if (cargando) {
+    <p class="ayuda">Cargando períodos…</p>
+  } @else if (!periodos.length) {
+    <p class="ayuda">
+      Esta área todavía no tiene períodos para ese producto. Se abren con la primera entrega.
+    </p>
+  } @else {
+    @for (g of grupos; track g.idProducto) {
+      <article class="tarjeta grupo">
+        <header class="grupo-cabecera">
+          <div>
+            <h2>{{ g.producto }}</h2>
+            <span class="detalle">
+              {{ g.periodos.length }} {{ g.periodos.length === 1 ? 'período' : 'períodos' }} ·
+              total {{ g.totalEntregado | number:'1.0-2' }} {{ g.unidad }}
+              @if (g.totalDevuelto > 0) {
+                · devuelto {{ g.totalDevuelto | number:'1.0-2' }}
+              }
+            </span>
+          </div>
+          <div class="promedio">
+            <strong>
+              @if (g.promedioDias !== null) {
+                {{ g.promedioDias | number:'1.0-1' }} días
+              } @else {
+                —
+              }
+            </strong>
+            <span class="detalle">promedio</span>
+          </div>
+        </header>
+
+        <ul class="periodos">
+          @for (p of g.periodos; track p.idPeriodo) {
+            <li>
+              <div class="datos">
+                <strong>
+                  {{ p.fechaInicio }}
+                  @if (p.abierto) {
+                    → en curso
+                  } @else {
+                    → {{ p.fechaFin }}
+                  }
+                </strong>
+                <span class="detalle">
+                  @if (p.abierto) {
+                    sin cerrar
+                  } @else {
+                    {{ p.dias }} días
+                  }
+                  · {{ p.cantidadEntregada | number:'1.0-2' }} {{ p.unidad }}
+                  en {{ p.entregas }} {{ p.entregas === 1 ? 'entrega' : 'entregas' }}
+                  @if (p.cantidadDevuelta > 0) {
+                    · devuelto {{ p.cantidadDevuelta | number:'1.0-2' }}
+                  }
+                </span>
+                @if (p.motivoCierre) {
+                  <span class="detalle">Cerró {{ p.usuarioCierre }}: {{ p.motivoCierre }}</span>
+                }
+              </div>
+
+              @if (esAdmin && p.abierto) {
+                <button class="mini" type="button" (click)="abrirCierre(p)">Cerrar período</button>
+              }
+            </li>
+          }
+        </ul>
+      </article>
+    }
+  }
+</section>

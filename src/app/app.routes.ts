@@ -12,6 +12,7 @@ import { IngresoDetalleComponent } from './comp/ingreso-detalle/ingreso-detalle.
 import { InicioComponent } from './comp/inicio/inicio.component';
 import { KardexComponent } from './comp/kardex/kardex.component';
 import { LoginComponent } from './comp/login/login.component';
+import { PeriodosComponent } from './comp/periodos/periodos.component';
 import { ProductosComponent } from './comp/productos/productos.component';
 import { UsuariosComponent } from './comp/usuarios/usuarios.component';
 
@@ -29,6 +30,7 @@ export const routes: Routes = [
   { path: 'entregas/nueva', component: EntregaComponent, canActivate: [authGuard] },
   { path: 'entregas/personal', component: EntregaComponent, canActivate: [authGuard], data: { modo: 'PERSONAL' } },
   { path: 'bajas', component: BajasComponent, canActivate: [authGuard] },
+  { path: 'periodos', component: PeriodosComponent, canActivate: [authGuard] },
   { path: 'ajustes', component: AjustesComponent, canActivate: [authGuard, adminGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'inicio' }
