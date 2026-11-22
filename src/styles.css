@@ -149,14 +149,19 @@ input[type="checkbox"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 18px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
   border-radius: 10px;
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .primario {
-  border: 1px solid var(--verde);
   background: var(--verde);
+  border-color: var(--verde);
   color: #ffffff;
 }
 
@@ -166,8 +171,9 @@ input[type="checkbox"] {
 }
 
 .secundario {
-  border: 1px solid var(--linea);
   background: var(--tarjeta);
+  border-color: var(--linea);
+  color: var(--tinta);
 }
 
 .secundario:hover {
@@ -206,14 +212,28 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Selector con búsqueda: se ve como los inputs del sistema. */
+/* Selector con busqueda: fondo solido y multi-select sin superponer tags. */
+.ng-select,
+.ng-select .ng-select-container,
+.ng-select.ng-select-opened .ng-select-container,
+.ng-select.ng-select-focused .ng-select-container,
+.ng-select.ng-select-multiple .ng-select-container,
+.ng-select.ng-select-single .ng-select-container {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
 .ng-select .ng-select-container {
-  min-height: 44px;
+  min-height: 46px;
   border: 1px solid var(--linea);
   border-radius: 10px;
-  background: var(--tarjeta);
   box-shadow: none;
   font: inherit;
+}
+
+.ng-select.ng-select-single .ng-select-container {
+  height: 46px;
+  min-height: 46px;
 }
 
 .ng-select.ng-select-focused .ng-select-container {
@@ -221,8 +241,48 @@ button:disabled {
   box-shadow: 0 0 0 2px var(--verde-tenue);
 }
 
-.ng-select .ng-value-container {
-  padding-left: 12px;
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 32px 6px 10px;
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value {
+  margin: 0;
+  background: var(--verde-tenue) !important;
+  color: var(--verde-oscuro);
+  border: 1px solid #d5e7dd;
+  border-radius: 6px;
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
+  position: static;
+  order: -1;
+  margin: 0;
+  padding: 0;
+  color: var(--suave);
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-input {
+  position: static;
+  flex: 1 1 140px;
+  min-width: 100px;
+  padding: 0;
+  z-index: auto;
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-input > input {
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ng-select.ng-select-multiple .ng-select-container.ng-has-value .ng-placeholder {
+  display: none;
 }
 
 .ng-select .ng-placeholder {
@@ -237,8 +297,4 @@ button:disabled {
 
 .ng-select .ng-option {
   font-size: 0.95rem;
-}
-
-.ng-select.ng-select-multiple .ng-select-container .ng-value-container {
-  padding: 4px 6px;
 }
