@@ -1,0 +1,152 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Solo la administradora</p>
+      <h1>Consolidado</h1>
+      <p class="ayuda">
+        Consumo y gasto del mes, por producto y por área. Se calcula al consultar:
+        no se guarda.
+      </p>
+    </div>
+
+    <div class="selector-mes">
+      <button class="secundario chico" type="button" (click)="cambiarMes(-1)"
+              aria-label="Mes anterior">‹</button>
+      <strong>{{ nombreMes }}</strong>
+      <button class="secundario chico" type="button" (click)="cambiarMes(1)"
+              aria-label="Mes siguiente">›</button>
+      <button class="primario" type="button" (click)="exportar()"
+              [disabled]="exportando || !consolidado">
+        {{ exportando ? 'Generando…' : 'Descargar Excel' }}
+      </button>
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  @if (cargando) {
+    <p class="ayuda">Calculando el mes…</p>
+  } @else if (sinMovimientos) {
+    <div class="tarjeta vacio-mes">
+      <h2>Sin movimientos en {{ nombreMes }}</h2>
+      <p class="ayuda">No hubo entregas ni devoluciones. Probá con otro mes.</p>
+    </div>
+  } @else if (consolidado) {
+    <div class="resumen">
+      <div>
+        <span class="rotulo">Gasto del mes</span>
+        <strong>$ {{ consolidado.totalGasto | number:'1.0-2' }}</strong>
+        <span class="detalle">mes anterior: $ {{ consolidado.totalGastoMesAnterior | number:'1.0-2' }}</span>
+      </div>
+      <div>
+        <span class="rotulo">Entregado</span>
+        <strong>{{ consolidado.totalEntregado | number:'1.0-2' }}</strong>
+        <span class="detalle">{{ consolidado.entregas }} {{ consolidado.entregas === 1 ? 'entrega' : 'entregas' }}</span>
+      </div>
+      <div>
+        <span class="rotulo">Devuelto</span>
+        <strong>{{ consolidado.totalDevuelto | number:'1.0-2' }}</strong>
+        <span class="detalle">de lo entregado</span>
+      </div>
+      <div>
+        <span class="rotulo">Neto</span>
+        <strong>{{ consolidado.totalNeto | number:'1.0-2' }}</strong>
+        <span class="detalle">mes anterior: {{ consolidado.totalNetoMesAnterior | number:'1.0-2' }}</span>
+      </div>
+    </div>
+
+    <div class="dos-columnas">
+      <section class="tarjeta">
+        <h2>Por producto</h2>
+        <div class="tabla-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="num">Entregado</th>
+                <th class="num">Devuelto</th>
+                <th class="num">Neto</th>
+                <th class="num">Costo</th>
+                <th class="num">Mes anterior</th>
+                <th class="num">Variación</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of consolidado.productos; track p.idProducto) {
+                <tr>
+                  <td>
+                    <strong>{{ p.producto }}</strong>
+                    <span class="detalle">{{ p.unidad }}</span>
+                  </td>
+                  <td class="num">{{ p.entregado | number:'1.0-2' }}</td>
+                  <td class="num">{{ p.devuelto | number:'1.0-2' }}</td>
+                  <td class="num">{{ p.neto | number:'1.0-2' }}</td>
+                  <td class="num">$ {{ p.costo | number:'1.0-2' }}</td>
+                  <td class="num">{{ p.netoMesAnterior | number:'1.0-2' }}</td>
+                  <td class="num">
+                    <span class="variacion" [class.mas]="p.variacion > 0" [class.menos]="p.variacion < 0">
+                      {{ p.variacion > 0 ? '+' : '' }}{{ p.variacion | number:'1.0-2' }}
+                      @if (p.variacionPorcentaje !== null && p.variacionPorcentaje !== undefined) {
+                        <small>
+                          ({{ p.variacionPorcentaje > 0 ? '+' : '' }}{{ p.variacionPorcentaje | number:'1.0-1' }} %)
+                        </small>
+                      }
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7" class="vacio">Sin consumo de productos este mes.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Por área</h2>
+        <div class="tabla-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th class="num">Entregado</th>
+                <th class="num">Devuelto</th>
+                <th class="num">Cantidad</th>
+                <th class="num">Días promedio</th>
+                <th class="num">Períodos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of consolidado.areas; track a.idArea) {
+                <tr>
+                  <td><strong>{{ a.area }}</strong></td>
+                  <td class="num">{{ a.entregado | number:'1.0-2' }}</td>
+                  <td class="num">{{ a.devuelto | number:'1.0-2' }}</td>
+                  <td class="num">{{ a.cantidad | number:'1.0-2' }}</td>
+                  <td class="num">
+                    @if (a.diasPromedio !== null && a.diasPromedio !== undefined) {
+                      {{ a.diasPromedio | number:'1.0-1' }} días
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="num">{{ a.periodos }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="vacio">Sin consumo por área este mes.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <p class="nota">
+      Neto = entregado − devuelto. El costo usa el costo del lote de cada entrega y no
+      se descuenta con las devoluciones. Los días promedio cuentan los períodos cerrados
+      que empezaron en el mes.
+    </p>
+  }
+</section>

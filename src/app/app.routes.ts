@@ -5,6 +5,7 @@ import { AreasComponent } from './comp/areas/areas.component';
 import { AjustesComponent } from './comp/ajustes/ajustes.component';
 import { BajasComponent } from './comp/bajas/bajas.component';
 import { CambiarClaveComponent } from './comp/cambiar-clave/cambiar-clave.component';
+import { ConsolidadoComponent } from './comp/consolidado/consolidado.component';
 import { EntregaComponent } from './comp/entrega/entrega.component';
 import { EntregasComponent } from './comp/entregas/entregas.component';
 import { IngresoComponent } from './comp/ingreso/ingreso.component';
@@ -32,6 +33,7 @@ export const routes: Routes = [
   { path: 'bajas', component: BajasComponent, canActivate: [authGuard] },
   { path: 'periodos', component: PeriodosComponent, canActivate: [authGuard] },
   { path: 'ajustes', component: AjustesComponent, canActivate: [authGuard, adminGuard] },
+  { path: 'consolidado', component: ConsolidadoComponent, canActivate: [authGuard, adminGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'inicio' }
 ];
