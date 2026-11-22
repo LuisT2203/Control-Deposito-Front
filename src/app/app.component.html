@@ -4,7 +4,7 @@
       <span class="logo" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 8l9-5 9 5v11H3zM3 8h18M12 3v16M7 12h10"/>
+          <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
         </svg>
       </span>
       <span class="texto">
@@ -14,31 +14,70 @@
     </a>
 
     @if (!auth.debeCambiarClave()) {
-      <nav>
-        <a routerLink="/inicio" routerLinkActive="on">Inicio</a>
-        <a routerLink="/productos" routerLinkActive="on">Productos</a>
-        <a routerLink="/areas" routerLinkActive="on">Áreas</a>
-        <a routerLink="/entregas/nueva" routerLinkActive="on">Entrega de área</a>
-        <a routerLink="/entregas/personal" routerLinkActive="on">Al personal</a>
-        <a routerLink="/entregas" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Historial</a>
-        <a routerLink="/periodos" routerLinkActive="on">Períodos</a>
-        <a routerLink="/bajas" routerLinkActive="on">Baja</a>
-        @if (auth.esAdmin()) {
-          <a routerLink="/ajustes" routerLinkActive="on">Ajuste</a>
-          <a routerLink="/consolidado" routerLinkActive="on">Consolidado</a>
-          <a routerLink="/ingresos" routerLinkActive="on">Ingreso</a>
-          <a routerLink="/inventario-inicial" routerLinkActive="on">Inventario inicial</a>
-          <a routerLink="/usuarios" routerLinkActive="on">Usuarios</a>
+      <nav class="nav" aria-label="Secciones principales">
+        @for (s of principales; track s.ruta) {
+          <a [routerLink]="s.ruta" [class.on]="esActiva(s.ruta)"
+             [attr.aria-current]="esActiva(s.ruta) ? 'page' : null">{{ s.label }}</a>
         }
       </nav>
     }
 
     <div class="sesion">
-      <span class="rol">{{ auth.esAdmin() ? 'ADMIN' : 'USER' }}</span>
-      <a class="quien" routerLink="/clave" title="Cambiar mi clave">{{ auth.getUsuario() }}</a>
+      <span class="rol" [class.user]="!auth.esAdmin()">
+        <span class="punto" aria-hidden="true"></span>{{ auth.esAdmin() ? 'ADMIN' : 'USER' }}
+      </span>
+      <a class="quien" routerLink="/clave" title="Cambiar mi clave">{{ nombre }}</a>
       <button class="salir" type="button" (click)="salir()">Salir</button>
+      @if (!auth.debeCambiarClave()) {
+        <button class="boton-menu" type="button" #botonMenu (click)="abrirMenu()"
+                aria-label="Abrir todas las secciones" aria-controls="hoja-secciones"
+                [attr.aria-expanded]="menuAbierto">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      }
     </div>
   </header>
+}
+
+@if (menuAbierto && dentro && !auth.debeCambiarClave()) {
+  <div class="velo" id="hoja-secciones" role="dialog" aria-modal="true" aria-label="Todas las secciones">
+    <button class="velo-fondo" type="button" (click)="cerrarMenu()" aria-label="Cerrar el menú"></button>
+    <div class="hoja">
+      <div class="hoja-cab">
+        <h2>Secciones</h2>
+        <button class="boton-icono" type="button" #cerrarHoja (click)="cerrarMenu()" aria-label="Cerrar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      @for (g of gruposVisibles; track g.titulo) {
+        <div class="hoja-grupo">
+          <p class="eyebrow">{{ g.titulo }}</p>
+          <div class="hoja-links">
+            @for (s of g.secciones; track s.label) {
+              <a class="hoja-link" [class.on]="!s.alias && esActiva(s.ruta)"
+                 [routerLink]="s.ruta" (click)="cerrarMenu()">{{ s.label }}</a>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="hoja-sesion">
+        <p class="eyebrow">Sesión</p>
+        <p class="hoja-meta">Estás como <strong>{{ nombre }}</strong> · {{ auth.esAdmin() ? 'ADMIN' : 'USER' }}</p>
+        <div class="hoja-acciones">
+          <a class="secundario" routerLink="/clave" (click)="cerrarMenu()">Cambiar clave</a>
+          <button class="secundario" type="button" (click)="salir()">Salir</button>
+        </div>
+      </div>
+    </div>
+  </div>
 }
 
 <main class="contenido">
