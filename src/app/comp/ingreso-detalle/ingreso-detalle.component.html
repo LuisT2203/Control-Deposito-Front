@@ -1,7 +1,7 @@
 <section class="pantalla">
   <header class="cabecera">
     <div>
-      <p class="eyebrow">Comprobante de ingreso</p>
+      <p class="eyebrow">{{ ingreso?.esInicial ? 'Inventario inicial' : 'Comprobante de ingreso' }}</p>
       <h1>Ingreso {{ ingreso?.idIngreso ?? '' }}</h1>
       <p class="ayuda">
         Lo que entró al depósito con su costo y su vencimiento. Cada línea es un lote.

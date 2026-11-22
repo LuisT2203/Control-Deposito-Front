@@ -1,0 +1,152 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Solo la administradora</p>
+      <h1>Inventario inicial</h1>
+      <p class="ayuda">
+        Carga el conteo real una sola vez. Se crea un ingreso de apertura con un lote
+        por producto; después, las compras se registran como ingresos comunes.
+      </p>
+    </div>
+    <button class="secundario" type="button" (click)="descargarPlantilla()"
+            [disabled]="descargando">
+      {{ descargando ? 'Generando…' : 'Descargar plantilla' }}
+    </button>
+  </header>
+
+  @if (resultado) {
+    <div class="tarjeta exito">
+      <h2>Inventario inicial cargado</h2>
+      <p class="ayuda">
+        Ingreso {{ resultado.idIngreso }} con fecha {{ resultado.fecha }}.
+        Se crearon {{ resultado.lotes?.length ?? 0 }} lotes.
+      </p>
+      <div class="acciones">
+        <a class="primario" [routerLink]="['/ingresos', resultado.idIngreso]">Ver el comprobante</a>
+        <a class="secundario" routerLink="/productos">Ver productos y saldos</a>
+      </div>
+    </div>
+  }
+
+  <form class="tarjeta formulario" (ngSubmit)="previsualizar()">
+    <div class="fila">
+      <label>Archivo de la plantilla
+        <input type="file" accept=".xlsx" (change)="archivoCambio($event)">
+        <span class="detalle">{{ nombreArchivo }}</span>
+      </label>
+      <label>Fecha del inventario
+        <input type="date" [(ngModel)]="fecha" name="fecha">
+      </label>
+    </div>
+
+    <p class="nota">
+      La plantilla viene con los productos activos. Las filas sin cantidad se omiten;
+      el costo es obligatorio y el vencimiento también cuando el producto lo controla.
+      La fecha puede ser pasada (RN32).
+    </p>
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    <div class="acciones">
+      <button class="primario" type="submit" [disabled]="!archivo || cargando">
+        {{ cargando ? 'Leyendo…' : 'Ver vista previa' }}
+      </button>
+    </div>
+  </form>
+
+  @if (previa) {
+    @if (previa.hayInventarioInicial) {
+      <div class="tarjeta alerta">
+        <h2>Ya hay un inventario inicial</h2>
+        <p class="ayuda">
+          El stock de apertura ya se cargó. Las compras nuevas van por Ingreso; acá no se
+          puede cargar dos veces.
+        </p>
+      </div>
+    }
+
+    <div class="resumen">
+      <div>
+        <span class="rotulo">Filas</span>
+        <strong>{{ previa.totalFilas }}</strong>
+      </div>
+      <div>
+        <span class="rotulo">Válidas</span>
+        <strong>{{ previa.filasValidas }}</strong>
+      </div>
+      <div>
+        <span class="rotulo">Con error</span>
+        <strong [class.mal]="previa.filasConError > 0">{{ previa.filasConError }}</strong>
+      </div>
+    </div>
+
+    @if (previa.mensaje) {
+      <p class="aviso">{{ previa.mensaje }}</p>
+    }
+
+    <div class="tarjeta tabla-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Fila</th>
+            <th>Producto</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Costo</th>
+            <th>Vencimiento</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of previa.filas; track f.numero) {
+            <tr [class.con-error]="f.errores.length">
+              <td>{{ f.numero }}</td>
+              <td>
+                <strong>{{ f.producto || '(sin producto)' }}</strong>
+                @if (f.unidad) {
+                  <span class="detalle">{{ f.unidad }}</span>
+                }
+              </td>
+              <td class="num">
+                @if (f.cantidad !== null && f.cantidad !== undefined) {
+                  {{ f.cantidad | number:'1.0-2' }}
+                } @else {
+                  —
+                }
+              </td>
+              <td class="num">
+                @if (f.costoUnitario !== null && f.costoUnitario !== undefined) {
+                  $ {{ f.costoUnitario | number:'1.0-2' }}
+                } @else {
+                  —
+                }
+              </td>
+              <td>{{ f.fechaVencimiento || '—' }}</td>
+              <td>
+                @if (f.errores.length) {
+                  <ul class="errores">
+                    @for (e of f.errores; track e) {
+                      <li>{{ e }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <span class="ok">Lista</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vacio">El archivo no tiene filas con cantidad.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="acciones">
+      <button class="primario" type="button" (click)="confirmar()" [disabled]="!puedeConfirmar">
+        {{ confirmando ? 'Cargando…' : 'Confirmar inventario inicial' }}
+      </button>
+      <span class="nota">El ingreso de apertura se crea una sola vez y no se puede deshacer.</span>
+    </div>
+  }
+</section>

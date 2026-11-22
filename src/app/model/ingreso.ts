@@ -20,6 +20,8 @@ export interface Ingreso {
   fecha?: string;
   usuario?: string;
   observacion?: string | null;
+  /** Verdadero solo en el ingreso de apertura (RF11). */
+  esInicial?: boolean;
   lineas?: LineaIngreso[];
   lotes?: LoteCreado[];
   creadoEn?: string;

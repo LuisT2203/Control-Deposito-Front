@@ -1,0 +1,158 @@
+.formulario {
+  margin-top: 18px;
+}
+
+.fila {
+  display: grid;
+  gap: 12px;
+}
+
+.fila label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fila input {
+  width: 100%;
+}
+
+.resumen {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.resumen > div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+}
+
+.rotulo {
+  color: var(--suave);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.resumen strong {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.mal {
+  color: var(--rojo);
+}
+
+.detalle {
+  color: var(--suave);
+  font-size: 0.84rem;
+}
+
+.tabla-scroll {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--suave);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.con-error {
+  background: #fdf1ef;
+}
+
+.errores {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--rojo);
+  font-size: 0.84rem;
+}
+
+.ok {
+  color: var(--verde-oscuro);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.vacio {
+  text-align: center;
+  color: var(--suave);
+  padding: 16px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.nota {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.86rem;
+  max-width: 70ch;
+}
+
+.aviso {
+  margin: 10px 0 0;
+  color: var(--ambar);
+  font-size: 0.9rem;
+}
+
+.exito {
+  margin-top: 16px;
+  border-left: 4px solid var(--verde);
+}
+
+.exito h2,
+.alerta h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.alerta {
+  margin-top: 16px;
+  border-left: 4px solid var(--ambar);
+}
+
+@media (min-width: 720px) {
+  .fila {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
