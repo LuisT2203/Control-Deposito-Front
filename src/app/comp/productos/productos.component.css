@@ -178,3 +178,10 @@
 .lista .stock strong {
   font-size: 1.4rem;
 }
+
+.acciones-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+

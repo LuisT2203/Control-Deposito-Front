@@ -6,6 +6,7 @@ import { MensajeResponse } from '../model/mensaje-response';
 import { Movimiento } from '../model/movimiento';
 import { Producto } from '../model/producto';
 import { LoteDisponible } from '../model/entrega';
+import { PrevisualizacionProductos, ResultadoImportacionProductos } from '../model/importacion-producto';
 
 @Injectable({
   providedIn: 'root'
@@ -59,6 +60,27 @@ export class ProductoService {
       params: { incluirSinSaldo }
     }).pipe(
       map(resp => (resp.object as LoteDisponible[]) ?? [])
+    );
+  }
+
+  /** Plantilla de alta de productos (W2). */
+  plantilla(): Observable<Blob> {
+    return this.http.get(`${this.baseURL}/plantilla`, { responseType: 'blob' });
+  }
+
+  previsualizarImportacion(archivo: File): Observable<PrevisualizacionProductos> {
+    const datos = new FormData();
+    datos.append('archivo', archivo);
+    return this.http.post<MensajeResponse>(`${this.baseURL}/previsualizar`, datos).pipe(
+      map(resp => resp.object as PrevisualizacionProductos)
+    );
+  }
+
+  confirmarImportacion(archivo: File): Observable<ResultadoImportacionProductos> {
+    const datos = new FormData();
+    datos.append('archivo', archivo);
+    return this.http.post<MensajeResponse>(`${this.baseURL}/confirmar`, datos).pipe(
+      map(resp => resp.object as ResultadoImportacionProductos)
     );
   }
 }

@@ -1,0 +1,135 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Solo la administradora</p>
+      <h1>Productos por Excel</h1>
+      <p class="ayuda">
+        Cada fila crea un producto nuevo con su stock inicial: cantidad, costo y vencimiento.
+        El ingreso queda con la fecha de hoy y su lote de apertura.
+      </p>
+    </div>
+    <button class="secundario" type="button" (click)="descargarPlantilla()"
+            [disabled]="descargando">
+      {{ descargando ? 'Generando…' : 'Descargar plantilla' }}
+    </button>
+  </header>
+
+  @if (resultado) {
+    <div class="tarjeta exito">
+      <h2>{{ resultado.productos }} productos creados</h2>
+      <p class="ayuda">
+        Ingreso {{ resultado.idIngreso }} con fecha {{ resultado.fecha }}:
+        {{ resultado.unidades | number:'1.0-2' }} unidades por
+        $ {{ resultado.costoTotal | number:'1.2-2' }}.
+      </p>
+      <div class="acciones">
+        <a class="primario" [routerLink]="['/ingresos', resultado.idIngreso]">Ver el comprobante</a>
+        <a class="secundario" routerLink="/productos">Ver productos y saldos</a>
+      </div>
+    </div>
+  }
+
+  <form class="tarjeta formulario" (ngSubmit)="previsualizar()">
+    <label>Archivo de la plantilla
+      <input type="file" accept=".xlsx" (change)="archivoCambio($event)">
+      <span class="detalle">{{ nombreArchivo }}</span>
+    </label>
+
+    <p class="nota">
+      La plantilla trae una hoja «Productos» para completar y otra con las instrucciones.
+      El nombre no puede repetirse con uno existente; la cantidad debe ser mayor que cero
+      y el vencimiento es obligatorio cuando el producto lo controla.
+    </p>
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    <div class="acciones">
+      <button class="primario" type="submit" [disabled]="!archivo || cargando">
+        {{ cargando ? 'Leyendo…' : 'Ver vista previa' }}
+      </button>
+    </div>
+  </form>
+
+  @if (previa) {
+    <div class="resumen">
+      <div>
+        <span class="rotulo">Filas</span>
+        <strong>{{ previa.totalFilas }}</strong>
+      </div>
+      <div>
+        <span class="rotulo">Válidas</span>
+        <strong>{{ previa.filasValidas }}</strong>
+      </div>
+      <div>
+        <span class="rotulo">Con error</span>
+        <strong [class.mal]="previa.filasConError > 0">{{ previa.filasConError }}</strong>
+      </div>
+    </div>
+
+    @if (previa.mensaje) {
+      <p class="aviso">{{ previa.mensaje }}</p>
+    }
+
+    <div class="tarjeta tabla-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Fila</th>
+            <th>Producto</th>
+            <th>Unidad</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Costo</th>
+            <th>Vencimiento</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of previa.filas; track f.numero) {
+            <tr [class.con-error]="f.errores.length">
+              <td>{{ f.numero }}</td>
+              <td><strong>{{ f.nombre || '(sin nombre)' }}</strong></td>
+              <td>{{ f.unidad || '—' }}</td>
+              <td class="num">
+                @if (f.cantidad !== null && f.cantidad !== undefined) {
+                  {{ f.cantidad | number:'1.0-2' }}
+                } @else {
+                  —
+                }
+              </td>
+              <td class="num">
+                @if (f.costoUnitario !== null && f.costoUnitario !== undefined) {
+                  $ {{ f.costoUnitario | number:'1.0-2' }}
+                } @else {
+                  —
+                }
+              </td>
+              <td>{{ f.fechaVencimiento || '—' }}</td>
+              <td>
+                @if (f.errores.length) {
+                  <ul class="errores">
+                    @for (e of f.errores; track e) {
+                      <li>{{ e }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <span class="ok">Lista</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="vacio">El archivo no tiene filas con datos.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="acciones">
+      <button class="primario" type="button" (click)="confirmar()" [disabled]="!puedeConfirmar">
+        {{ confirmando ? 'Creando…' : 'Confirmar alta' }}
+      </button>
+      <span class="nota">Cada producto queda con su lote y su movimiento de ingreso.</span>
+    </div>
+  }
+</section>

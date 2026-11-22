@@ -6,7 +6,10 @@
       <p class="ayuda">El nombre completo identifica al producto: la marca y el tamaño van adentro.</p>
     </div>
     @if (admin) {
-      <button class="primario" type="button" (click)="nuevo()">Nuevo producto</button>
+      <div class="acciones-cabecera">
+        <a class="secundario" routerLink="/productos/importar">Cargar por Excel</a>
+        <button class="primario" type="button" (click)="nuevo()">Nuevo producto</button>
+      </div>
     }
   </header>
 

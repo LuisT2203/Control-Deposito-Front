@@ -18,6 +18,7 @@ import { KardexComponent } from './comp/kardex/kardex.component';
 import { LoginComponent } from './comp/login/login.component';
 import { PeriodosComponent } from './comp/periodos/periodos.component';
 import { ProductosComponent } from './comp/productos/productos.component';
+import { ProductosImportarComponent } from './comp/productos-importar/productos-importar.component';
 import { UsuariosComponent } from './comp/usuarios/usuarios.component';
 
 export const routes: Routes = [
@@ -26,6 +27,7 @@ export const routes: Routes = [
   { path: 'clave', component: CambiarClaveComponent, canActivate: [authGuard] },
   { path: 'inicio', component: InicioComponent, canActivate: [authGuard] },
   { path: 'productos', component: ProductosComponent, canActivate: [authGuard] },
+  { path: 'productos/importar', component: ProductosImportarComponent, canActivate: [authGuard, adminGuard] },
   { path: 'productos/:id/kardex', component: KardexComponent, canActivate: [authGuard] },
   { path: 'ingresos', component: IngresoComponent, canActivate: [authGuard, adminGuard] },
   { path: 'ingresos/:id', component: IngresoDetalleComponent, canActivate: [authGuard] },
