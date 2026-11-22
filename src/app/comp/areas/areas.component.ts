@@ -57,17 +57,47 @@ export class AreasComponent implements OnInit {
 
   get visibles(): Area[] {
     const texto = this.filtro.trim().toLowerCase();
-    return this.areas.filter(area => {
-      if (!this.incluirInactivas && !area.activo) {
-        return false;
-      }
-      if (!texto) {
-        return true;
-      }
-      return area.nombre.toLowerCase().includes(texto)
-        || (area.persona ?? '').toLowerCase().includes(texto)
-        || (area.numero ?? '').toLowerCase().includes(texto);
-    });
+    return this.areas
+      .filter(area => {
+        if (!this.incluirInactivas && !area.activo) {
+          return false;
+        }
+        if (!texto) {
+          return true;
+        }
+        return area.nombre.toLowerCase().includes(texto)
+          || (area.persona ?? '').toLowerCase().includes(texto)
+          || (area.numero ?? '').toLowerCase().includes(texto);
+      })
+      .sort((a, b) => {
+        const peso = this.pesoTipo(a.tipo) - this.pesoTipo(b.tipo);
+        if (peso !== 0) {
+          return peso;
+        }
+        // Los baños van por número: sin esto, «Baño 10» cae antes que «Baño 2».
+        const na = a.numero ? Number(a.numero) : Number.NaN;
+        const nb = b.numero ? Number(b.numero) : Number.NaN;
+        if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) {
+          return na - nb;
+        }
+        if (!Number.isNaN(na) && Number.isNaN(nb)) {
+          return -1;
+        }
+        if (Number.isNaN(na) && !Number.isNaN(nb)) {
+          return 1;
+        }
+        return a.nombre.localeCompare(b.nombre, 'es');
+      });
+  }
+
+  private pesoTipo(tipo: TipoArea): number {
+    switch (tipo) {
+      case 'BANO': return 0;
+      case 'ENFERMERIA': return 1;
+      case 'COCINA': return 2;
+      case 'COSMETOLOGIA': return 3;
+      default: return 4;
+    }
   }
 
   get personasActivas(): Persona[] {

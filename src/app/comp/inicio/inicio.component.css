@@ -268,11 +268,18 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .mov-det strong {
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.mov-det span {
+  min-width: 0;
 }
 
 .suma {
