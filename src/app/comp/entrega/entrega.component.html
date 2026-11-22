@@ -102,7 +102,7 @@
             <label>Lote
               <select [(ngModel)]="linea.idLote" [name]="'lote' + $index">
                 <option [ngValue]="null">
-                  {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Elegir lote' }}
+                  {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Automático (vence primero)' }}
                 </option>
                 @for (l of linea.lotes; track l.idLote) {
                   <option [ngValue]="l.idLote" [disabled]="l.vencido">
