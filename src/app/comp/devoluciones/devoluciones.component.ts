@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Entrega, EntregaResumen, MovimientoEntrega } from '../../model/entrega';
 import { Persona } from '../../model/persona';
 import { EntregaService } from '../../service/entrega.service';
@@ -45,7 +45,8 @@ export class DevolucionesComponent implements OnInit {
     private entregaService: EntregaService,
     private movimientoEspecial: MovimientoEspecialService,
     private personasService: PersonaService,
-    private toast: ToastService
+    private toast: ToastService,
+    private route: ActivatedRoute
   ) { }
 
   get visibles(): EntregaResumen[] {
@@ -67,8 +68,16 @@ export class DevolucionesComponent implements OnInit {
       next: (lista) => this.personas = lista,
       error: () => undefined
     });
+    // Llega desde el historial con ?entrega=N: se abre esa entrega directamente.
+    const pedida = Number(this.route.snapshot.queryParamMap.get('entrega'));
+    if (pedida) {
+      this.entregaPendiente = pedida;
+    }
     this.cargarEntregas();
   }
+
+  /** Entrega que se abre apenas termina de llegar la lista. */
+  private entregaPendiente: number | null = null;
 
   cargarEntregas(): void {
     this.cargandoEntregas = true;
@@ -76,6 +85,13 @@ export class DevolucionesComponent implements OnInit {
       next: (lista) => {
         this.entregas = lista;
         this.cargandoEntregas = false;
+        if (this.entregaPendiente) {
+          const pedida = lista.find(entrega => entrega.idEntrega === this.entregaPendiente);
+          this.entregaPendiente = null;
+          if (pedida) {
+            this.abrir(pedida);
+          }
+        }
       },
       error: (e) => {
         this.cargandoEntregas = false;

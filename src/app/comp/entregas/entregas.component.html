@@ -137,48 +137,13 @@
                             <td class="num">$ {{ m.costoUnitario | number:'1.2-2' }}</td>
                             <td class="num">$ {{ m.cantidad * m.costoUnitario | number:'1.2-2' }}</td>
                             <td class="accion">
-                              @if ((m.cantidadDisponible ?? m.cantidad) > 0) {
-                                <button class="secundario devolver" type="button"
-                                        (click)="abrirDevolucion(m.idMovimiento)">
-                                  {{ devolviendo === m.idMovimiento ? 'Cancelar' : 'Devolver' }}
-                                </button>
-                              } @else {
-                                <span class="meta devuelto">Devuelto</span>
+                              @if (m.cantidadDevuelta && m.cantidadDevuelta > 0) {
+                                <span class="meta devuelto">
+                                  Devuelto {{ m.cantidadDevuelta | number:'1.0-2' }}
+                                </span>
                               }
                             </td>
                           </tr>
-                          @if (devolviendo === m.idMovimiento) {
-                            <tr class="fila-devolucion">
-                              <td colspan="7">
-                                <form class="devolucion" (ngSubmit)="guardarDevolucion(m)">
-                                  <div class="fila-dev">
-                                    <label>Cantidad
-                                      <input [(ngModel)]="devuelve.cantidad" [name]="'cantidadDev' + m.idMovimiento"
-                                             type="number" min="0.01" [max]="m.cantidadDisponible ?? m.cantidad"
-                                             step="1" inputmode="decimal">
-                                    </label>
-                                    <label>Observación
-                                      <input [(ngModel)]="devuelve.observacion" [name]="'obsDev' + m.idMovimiento"
-                                             maxlength="255" placeholder="Vuelve el que sobró">
-                                    </label>
-                                  </div>
-                                  <label class="casilla">
-                                    <input [(ngModel)]="devuelve.descartar" [name]="'descDev' + m.idMovimiento"
-                                           type="checkbox">
-                                    Está roto: devolver y descartar
-                                  </label>
-                                  <p class="meta">
-                                    Quedan {{ m.cantidadDisponible ?? m.cantidad }} sin devolver.
-                                  </p>
-                                  <div class="acciones">
-                                    <button class="primario" type="submit" [disabled]="guardandoDevolucion">
-                                      {{ guardandoDevolucion ? 'Registrando…' : 'Registrar devolución' }}
-                                    </button>
-                                  </div>
-                                </form>
-                              </td>
-                            </tr>
-                          }
                         }
                       </tbody>
                     </table>
@@ -187,6 +152,12 @@
                     <span>Costo de la entrega</span>
                     <strong>$ {{ costoDetalle | number:'1.2-2' }}</strong>
                   </p>
+                  <div class="acciones-devolucion">
+                    <a class="secundario" [routerLink]="['/devoluciones']"
+                       [queryParams]="{ entrega: detalle.idEntrega }">
+                      Devolver algo de esta entrega
+                    </a>
+                  </div>
                 }
               }
             </div>
