@@ -59,54 +59,55 @@
 }
 
 .tarjeta h2 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 1.05rem;
 }
 
-.tabla-scroll {
-  overflow-x: auto;
+.filas {
+  display: grid;
+  gap: 2px;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
+.fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--linea);
 }
 
-th,
-td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--linea);
-  text-align: left;
+.fila:last-child {
+  border-bottom: 0;
+}
+
+.principal {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.principal strong {
+  overflow-wrap: anywhere;
+}
+
+.cifra {
+  display: grid;
+  justify-items: end;
+  text-align: right;
   white-space: nowrap;
 }
 
-th {
-  color: var(--suave);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.num {
-  text-align: right;
+.cifra strong {
   font-variant-numeric: tabular-nums;
 }
 
-.variacion.mas {
+.cifra .mas {
   color: var(--verde-oscuro);
 }
 
-.variacion.menos {
+.cifra .menos {
   color: var(--rojo);
-}
-
-.variacion small {
-  font-size: 0.78rem;
 }
 
 .vacio {
@@ -133,6 +134,7 @@ tbody tr:last-child td {
 
 @media (min-width: 980px) {
   .dos-columnas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1.2fr 1fr;
+    align-items: start;
   }
 }

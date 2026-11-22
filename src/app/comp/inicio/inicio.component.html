@@ -12,13 +12,101 @@
     </p>
   </header>
 
+  @if (cargandoAlertas) {
+    <p class="ayuda">Revisando el depósito…</p>
+  } @else {
+    <div class="alertas">
+      <article class="alerta-card roja">
+        <h2>
+          <svg class="ic" aria-hidden="true"><use href="#i-alerta"></use></svg>
+          Stock en el mínimo
+          <span class="chip chip-rojo">{{ alertas.stockBajo.length }}</span>
+        </h2>
+        @if (alertas.stockBajo.length) {
+          <ul class="alerta-lista">
+            @for (a of alertas.stockBajo; track a.idProducto) {
+              <li>
+                <span>
+                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.nombre }}</a>
+                  <span class="detalle">mínimo {{ a.stockMinimo | number:'1.0-2' }} {{ a.unidad }}</span>
+                </span>
+                <strong class="cifra" [class.cero]="a.stock === 0">
+                  {{ a.stock | number:'1.0-2' }} {{ a.unidad }}
+                </strong>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="detalle">Todo el stock está por encima del mínimo.</p>
+        }
+        <p class="detalle">
+          @if (admin) {
+            Reponé desde Ingreso. La reposición la decidís vos; el sistema solo avisa.
+          } @else {
+            Avisale a la hermana: ella decide la reposición.
+          }
+        </p>
+      </article>
+
+      <article class="alerta-card">
+        <h2>
+          <svg class="ic" aria-hidden="true"><use href="#i-reloj"></use></svg>
+          Vencimientos
+          <span class="chip">{{ alertas.porVencer.length + alertas.vencidos.length }}</span>
+        </h2>
+
+        @if (!alertas.porVencer.length && !alertas.vencidos.length) {
+          <p class="detalle">Al día: ningún lote vence en los próximos 60 días.</p>
+        } @else {
+          @if (alertas.porVencer.length) {
+            <p class="subtitulo">Por vencer (60 días)</p>
+            <ul class="alerta-lista">
+              @for (a of alertas.porVencer; track a.idLote) {
+                <li>
+                  <span>
+                    <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.producto }}</a>
+                    <span class="detalle">
+                      lote {{ a.idLote }} · quedan {{ a.saldo | number:'1.0-2' }} {{ a.unidad }} ·
+                      @if (a.dias === 0) {
+                        vence hoy
+                      } @else {
+                        vence en {{ a.dias }} días
+                      }
+                    </span>
+                  </span>
+                  <strong class="cifra">{{ a.fechaVencimiento }}</strong>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (alertas.vencidos.length) {
+            <p class="subtitulo vencido">Vencidos con saldo</p>
+            <ul class="alerta-lista">
+              @for (a of alertas.vencidos; track a.idLote) {
+                <li>
+                  <span>
+                    <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.producto }}</a>
+                    <span class="detalle">
+                      lote {{ a.idLote }} · {{ a.saldo | number:'1.0-2' }} {{ a.unidad }} ·
+                      venció hace {{ -a.dias }} días
+                    </span>
+                  </span>
+                  <strong class="cifra cero">{{ a.fechaVencimiento }}</strong>
+                </li>
+              }
+            </ul>
+            <p class="detalle vencido">Un producto vencido no se usa: se da de baja con motivo «Vencimiento».</p>
+          }
+        }
+      </article>
+    </div>
+  }
+
   <div class="tiles">
     <a class="tile" routerLink="/productos">
       <span class="icono" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>
-        </svg>
+        <svg class="ic"><use href="#i-caja"></use></svg>
       </span>
       <span class="rotulo">Productos</span>
       <span class="numero">{{ productos }}</span>
@@ -27,10 +115,7 @@
 
     <a class="tile" routerLink="/areas">
       <span class="icono" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
-        </svg>
+        <svg class="ic"><use href="#i-edificio"></use></svg>
       </span>
       <span class="rotulo">Áreas</span>
       <span class="numero">{{ areas }}</span>
@@ -39,10 +124,7 @@
 
     <a class="tile" routerLink="/entregas">
       <span class="icono" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 7h11l4 4v6H4zM4 7v10M8 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M15 7v4h4"/>
-        </svg>
+        <svg class="ic"><use href="#i-lista"></use></svg>
       </span>
       <span class="rotulo">Entregas</span>
       <span class="meta">qué se entregó y a quién</span>
@@ -50,21 +132,23 @@
 
     <a class="tile" routerLink="/entregas/nueva">
       <span class="icono" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
+        <svg class="ic"><use href="#i-salida"></use></svg>
       </span>
       <span class="rotulo">Registrar entrega</span>
       <span class="meta">salida a un área o a una persona</span>
     </a>
 
+    <a class="tile" routerLink="/devoluciones">
+      <span class="icono" aria-hidden="true">
+        <svg class="ic"><use href="#i-retorno"></use></svg>
+      </span>
+      <span class="rotulo">Devolución</span>
+      <span class="meta">volver un producto al lote</span>
+    </a>
+
     <a class="tile" routerLink="/bajas">
       <span class="icono" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>
-        </svg>
+        <svg class="ic"><use href="#i-baja"></use></svg>
       </span>
       <span class="rotulo">Baja</span>
       <span class="meta">vencido, roto o costal terminado</span>
@@ -72,10 +156,7 @@
 
     <a class="tile" routerLink="/periodos">
       <span class="icono" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 6h16v14H4zM8 3v6M16 3v6M4 11h16"/>
-        </svg>
+        <svg class="ic"><use href="#i-calendario"></use></svg>
       </span>
       <span class="rotulo">Períodos</span>
       <span class="meta">días entre una entrega y la siguiente</span>
@@ -84,10 +165,7 @@
     @if (admin) {
       <a class="tile" routerLink="/ajustes">
         <span class="icono" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v18M3 12h18M5 5l14 14M19 5L5 19"/>
-          </svg>
+          <svg class="ic"><use href="#i-ajuste"></use></svg>
         </span>
         <span class="rotulo">Ajuste</span>
         <span class="meta">corregir un conteo con observación</span>
@@ -95,10 +173,7 @@
 
       <a class="tile" routerLink="/consolidado">
         <span class="icono" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
-          </svg>
+          <svg class="ic"><use href="#i-grafico"></use></svg>
         </span>
         <span class="rotulo">Consolidado</span>
         <span class="meta">consumo y gasto del mes</span>
@@ -106,10 +181,7 @@
 
       <a class="tile" routerLink="/ingresos">
         <span class="icono" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>
-          </svg>
+          <svg class="ic"><use href="#i-entrada"></use></svg>
         </span>
         <span class="rotulo">Ingreso</span>
         <span class="meta">compra con costo de factura</span>
@@ -117,10 +189,7 @@
 
       <a class="tile" routerLink="/inventario-inicial">
         <span class="icono" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"/>
-          </svg>
+          <svg class="ic"><use href="#i-entrada"></use></svg>
         </span>
         <span class="rotulo">Inventario inicial</span>
         <span class="meta">el conteo real, una sola vez</span>
@@ -128,10 +197,7 @@
 
       <a class="tile" routerLink="/usuarios">
         <span class="icono" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
+          <svg class="ic"><use href="#i-usuarios"></use></svg>
         </span>
         <span class="rotulo">Usuarios</span>
         <span class="numero">{{ usuarios }}</span>
@@ -140,79 +206,41 @@
     }
   </div>
 
-  <section class="alertas" aria-labelledby="titulo-alertas">
-    <header class="alertas-cabecera">
-      <h2 id="titulo-alertas">Qué comprar y qué revisar</h2>
-      <p class="ayuda">Sale del saldo de los movimientos; nada se guarda.</p>
+  <section class="tarjeta ultimos">
+    <header class="cabecera-tarjeta">
+      <div>
+        <h2>Últimos movimientos</h2>
+        <p class="detalle">Lo último que pasó en el depósito.</p>
+      </div>
+      <a class="secundario chico" routerLink="/entregas">Ver historial</a>
     </header>
 
-    @if (cargandoAlertas) {
-      <p class="ayuda">Revisando el depósito…</p>
-    } @else if (sinAlertas) {
-      <p class="todo-bien">Todo en orden: no hay stock bajo ni lotes por vencer.</p>
+    @if (cargandoMovimientos) {
+      <p class="ayuda">Cargando movimientos…</p>
     } @else {
-      <div class="bloques">
-        @if (alertas.stockBajo.length) {
-          <article class="bloque">
-            <h3>Stock en el mínimo <span class="cuenta">{{ alertas.stockBajo.length }}</span></h3>
-            <ul>
-              @for (a of alertas.stockBajo; track a.idProducto) {
-                <li>
-                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.nombre }}</a>
-                  <span class="detalle">
-                    {{ a.stock | number:'1.0-2' }} {{ a.unidad }} de
-                    {{ a.stockMinimo | number:'1.0-2' }}
-                    @if (a.faltante > 0) {
-                      · faltan {{ a.faltante | number:'1.0-2' }}
-                    } @else {
-                      · justo en el mínimo
-                    }
-                  </span>
-                </li>
-              }
-            </ul>
-          </article>
+      <ul class="movs">
+        @for (m of ultimos; track m.idMovimiento) {
+          <li>
+            <div class="mov-cab">
+              <span class="tipo">{{ nombreTipo(m.tipo) }}</span>
+              <span class="fecha">{{ m.fecha }}</span>
+            </div>
+            <div class="mov-det">
+              <strong [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
+                {{ m.efecto > 0 ? '+' : '' }}{{ m.efecto | number:'1.0-2' }} {{ m.unidad }}
+              </strong>
+              <span>{{ m.producto }}</span>
+            </div>
+            <span class="detalle">
+              @if (m.area) { {{ m.area }} · }
+              @if (m.motivo) { {{ etiquetaMotivo(m.motivo) }} · }
+              {{ m.observacion || 'Sin observación' }}
+            </span>
+          </li>
+        } @empty {
+          <li class="vacio">Todavía no hay movimientos.</li>
         }
-
-        @if (alertas.porVencer.length) {
-          <article class="bloque">
-            <h3>Por vencer (60 días) <span class="cuenta">{{ alertas.porVencer.length }}</span></h3>
-            <ul>
-              @for (a of alertas.porVencer; track a.idLote) {
-                <li>
-                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.producto }}</a>
-                  <span class="detalle">
-                    lote {{ a.idLote }} · quedan {{ a.saldo | number:'1.0-2' }} {{ a.unidad }} ·
-                    @if (a.dias === 0) {
-                      vence hoy
-                    } @else {
-                      vence en {{ a.dias }} días ({{ a.fechaVencimiento }})
-                    }
-                  </span>
-                </li>
-              }
-            </ul>
-          </article>
-        }
-
-        @if (alertas.vencidos.length) {
-          <article class="bloque vencido">
-            <h3>Vencidos con saldo <span class="cuenta">{{ alertas.vencidos.length }}</span></h3>
-            <ul>
-              @for (a of alertas.vencidos; track a.idLote) {
-                <li>
-                  <a [routerLink]="['/productos', a.idProducto, 'kardex']">{{ a.producto }}</a>
-                  <span class="detalle">
-                    lote {{ a.idLote }} · {{ a.saldo | number:'1.0-2' }} {{ a.unidad }} ·
-                    venció hace {{ -a.dias }} días ({{ a.fechaVencimiento }})
-                  </span>
-                </li>
-              }
-            </ul>
-            <p class="aviso-vencido">Un producto vencido no se usa: se da de baja con motivo «Vencimiento».</p>
-          </article>
-        }
-      </div>
+      </ul>
     }
   </section>
 

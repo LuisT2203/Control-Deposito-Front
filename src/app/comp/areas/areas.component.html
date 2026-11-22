@@ -6,67 +6,9 @@
       <p class="ayuda">Cada área tiene una persona a cargo y los productos que se controlan ahí.</p>
     </div>
     @if (admin) {
-      <button class="primario" type="button" (click)="nuevo()">Nueva área</button>
+      <a class="primario" routerLink="/areas/nueva">Nueva área</a>
     }
   </header>
-
-  @if (formAbierto) {
-    <form class="tarjeta formulario" (ngSubmit)="guardar()">
-      <h2>{{ editando ? 'Editar área' : 'Nueva área' }}</h2>
-
-      <div class="fila">
-        <label>Nombre
-          <input [(ngModel)]="form.nombre" name="nombre" maxlength="80" required
-                 placeholder="Baño 1">
-        </label>
-        <label>Número
-          <input [(ngModel)]="form.numero" name="numero" maxlength="10"
-                 placeholder="Opcional">
-        </label>
-      </div>
-
-      <div class="fila">
-        <label>Tipo
-          <select [(ngModel)]="form.tipo" name="tipo">
-            @for (t of tipos; track t.valor) {
-              <option [value]="t.valor">{{ t.etiqueta }}</option>
-            }
-          </select>
-        </label>
-        <label>Persona a cargo
-          <select [(ngModel)]="form.idPersona" name="idPersona">
-            @for (r of personasDisponibles; track r.idPersona) {
-              <option [value]="r.idPersona">{{ r.nombre }}</option>
-            }
-          </select>
-        </label>
-      </div>
-
-      <fieldset class="productos">
-        <legend>Productos que se controlan</legend>
-        @for (p of productos; track p.idProducto) {
-          <label class="casilla">
-            <input type="checkbox" [checked]="tieneProducto(p.idProducto)"
-                   (change)="alternarProducto(p.idProducto)">
-            {{ p.nombre }}
-          </label>
-        } @empty {
-          <p class="ayuda">Todavía no hay productos cargados.</p>
-        }
-      </fieldset>
-
-      @if (error) {
-        <p class="error">{{ error }}</p>
-      }
-
-      <div class="acciones">
-        <button class="primario" type="submit" [disabled]="guardando">
-          {{ guardando ? 'Guardando…' : 'Guardar' }}
-        </button>
-        <button class="secundario" type="button" (click)="cancelar()">Cancelar</button>
-      </div>
-    </form>
-  }
 
   <div class="barra">
     <label class="buscar">
@@ -81,7 +23,7 @@
     }
   </div>
 
-  @if (!formAbierto && error) {
+  @if (error) {
     <p class="error">{{ error }}</p>
   }
 
@@ -99,11 +41,10 @@
               · {{ a.persona }}
             </span>
             <div class="chips">
-              @for (nombre of nombresProductos(a); track nombre) {
-                <span class="chip chip-producto">{{ nombre }}</span>
-              } @empty {
-                <span class="meta">Sin productos habilitados</span>
-              }
+              <span class="chip chip-producto">
+                {{ a.idsProductos.length }}
+                {{ a.idsProductos.length === 1 ? 'producto habilitado' : 'productos habilitados' }}
+              </span>
             </div>
             @if (a.actualizadoPor) {
               <span class="meta">Actualizada por {{ a.actualizadoPor }}</span>
@@ -112,7 +53,7 @@
           <span class="chip" [class.chip-off]="!a.activo">{{ a.activo ? 'Activa' : 'Inactiva' }}</span>
           @if (admin) {
             <div class="acciones">
-              <button class="secundario" type="button" (click)="editar(a)">Editar</button>
+              <a class="secundario" [routerLink]="['/areas', a.idArea, 'editar']">Editar</a>
               <button class="secundario" type="button" (click)="alternar(a)">
                 {{ a.activo ? 'Desactivar' : 'Reactivar' }}
               </button>

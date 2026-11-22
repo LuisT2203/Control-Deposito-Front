@@ -20,6 +20,12 @@ export class AreaService {
     );
   }
 
+  listarId(id: number): Observable<Area> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/${id}`).pipe(
+      map(resp => resp.object as Area)
+    );
+  }
+
   crear(area: Area): Observable<Area> {
     return this.http.post<MensajeResponse>(this.baseURL, area).pipe(
       map(resp => resp.object as Area)

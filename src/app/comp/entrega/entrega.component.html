@@ -93,13 +93,10 @@
             }
 
             <label>Producto
-              <select [(ngModel)]="linea.idProducto" [name]="'producto' + $index"
-                      (ngModelChange)="productoCambio(linea)">
-                <option [ngValue]="null">Elegir producto</option>
-                @for (p of productosDisponibles(linea); track p.idProducto) {
-                  <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
-                }
-              </select>
+              <ng-select [items]="productosDisponibles(linea)" bindValue="idProducto" bindLabel="nombre"
+                         [(ngModel)]="linea.idProducto" [name]="'producto' + $index"
+                         (ngModelChange)="productoCambio(linea)"
+                         placeholder="Elegir producto" [clearable]="false"></ng-select>
             </label>
 
             <label>Lote
@@ -117,7 +114,7 @@
 
             <label>Cantidad
               <input [(ngModel)]="linea.cantidad" [name]="'cantidad' + $index"
-                     type="number" min="0.01" step="0.01" inputmode="decimal"
+                     type="number" min="0.01" step="1" inputmode="decimal"
                      [disabled]="limitaUna(linea)">
             </label>
 

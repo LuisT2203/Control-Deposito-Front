@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { RouterLink } from '@angular/router';
 import { Area } from '../../model/area';
 import { Periodo } from '../../model/periodo';
@@ -30,7 +31,7 @@ interface GrupoPeriodo {
 @Component({
   selector: 'app-periodos',
   standalone: true,
-  imports: [DecimalPipe, FormsModule, RouterLink],
+  imports: [DecimalPipe, FormsModule, RouterLink, NgSelectModule],
   templateUrl: './periodos.component.html',
   styleUrl: './periodos.component.css'
 })

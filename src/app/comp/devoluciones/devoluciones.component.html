@@ -1,0 +1,142 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Salida del depósito</p>
+      <h1>Devolución</h1>
+      <p class="ayuda">
+        Elegí la entrega y la línea que vuelve. El stock regresa al lote original y queda
+        vinculado al movimiento de origen (RN25). Si está roto, se devuelve y se da de baja
+        en la misma acción (D39).
+      </p>
+    </div>
+    <a class="secundario" routerLink="/entregas">Ver historial</a>
+  </header>
+
+  <div class="tarjeta filtros">
+    <div class="fila">
+      <label>Persona
+        <select [(ngModel)]="filtroPersona" name="filtroPersona">
+          <option [ngValue]="null">Todo el personal</option>
+          @for (p of personas; track p.idPersona) {
+            <option [ngValue]="p.idPersona">{{ p.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>Buscar
+        <input [(ngModel)]="busqueda" name="busqueda"
+               placeholder="Número de entrega o persona">
+      </label>
+    </div>
+  </div>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  <div class="dos-columnas">
+    <section class="tarjeta">
+      <h2>Entregas</h2>
+      @if (cargandoEntregas) {
+        <p class="ayuda">Cargando entregas…</p>
+      } @else {
+        <ul class="opciones">
+          @for (e of visibles; track e.idEntrega) {
+            <li>
+              <button class="opcion" type="button" [class.on]="seleccionada === e.idEntrega"
+                      (click)="abrir(e)">
+                <strong>#{{ e.idEntrega }} · {{ e.fecha }}</strong>
+                <span class="detalle">
+                  {{ e.receptor }} · {{ e.cantidadLineas }} líneas ·
+                  $ {{ e.total | number:'1.2-2' }}
+                </span>
+                <span class="detalle">{{ e.tipo === 'PERSONAL' ? 'Al personal' : 'De área' }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="vacio">No hay entregas para esa búsqueda.</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="tarjeta">
+      @if (cargandoDetalle) {
+        <p class="ayuda">Abriendo la entrega…</p>
+      } @else if (!detalle) {
+        <p class="ayuda">Elegí una entrega para ver sus líneas.</p>
+      } @else {
+        <header class="detalle-cab">
+          <h2>#{{ detalle.idEntrega }} · {{ detalle.receptor }}</h2>
+          <span class="detalle">{{ detalle.fecha }} · {{ detalle.tipo === 'PERSONAL' ? 'Al personal' : 'De área' }}</span>
+        </header>
+
+        <ul class="lineas">
+          @for (m of detalle.movimientos; track m.idMovimiento) {
+            <li>
+              <button class="linea" type="button"
+                      [class.on]="linea?.idMovimiento === m.idMovimiento"
+                      [disabled]="(m.cantidadDisponible ?? m.cantidad) <= 0"
+                      (click)="elegirLinea(m)">
+                <span class="producto">
+                  <strong>{{ m.producto }}</strong>
+                  <span class="detalle">
+                    {{ m.area || 'Sin área' }} · lote {{ m.idLote }} ·
+                    $ {{ m.costoUnitario | number:'1.2-2' }}
+                  </span>
+                </span>
+                <span class="cifra">{{ m.cantidad | number:'1.0-2' }}</span>
+                <span class="detalle">
+                  @if ((m.cantidadDisponible ?? m.cantidad) > 0) {
+                    quedan {{ m.cantidadDisponible ?? m.cantidad }}
+                  } @else {
+                    devuelto por completo
+                  }
+                </span>
+              </button>
+            </li>
+          } @empty {
+            <li class="vacio">Esta entrega no tiene líneas.</li>
+          }
+        </ul>
+
+        @if (linea) {
+          <form class="devolucion" (ngSubmit)="guardar()">
+            <h3>Devolver {{ linea.producto }}</h3>
+            <div class="fila">
+              <label>Cantidad
+                <input type="number" min="1" step="1" [max]="disponible"
+                       [(ngModel)]="cantidad" name="cantidad" inputmode="decimal">
+              </label>
+              <label>Observación (obligatoria)
+                <input [(ngModel)]="observacion" name="observacion" maxlength="255"
+                       placeholder="Vuelve el que sobró">
+              </label>
+            </div>
+
+            <label class="casilla">
+              <input type="checkbox" [(ngModel)]="descartar" name="descartar">
+              Está roto: devolver y descartar
+            </label>
+
+            <p class="detalle">
+              Disponible para devolver: <strong>{{ disponible | number:'1.0-2' }}</strong>.
+              @if (descartar) {
+                La misma acción registra la devolución y la baja con motivo «Daño».
+              }
+            </p>
+
+            @if (error) {
+              <p class="error">{{ error }}</p>
+            }
+
+            <div class="acciones">
+              <button class="primario" type="submit" [disabled]="guardando">
+                {{ guardando ? 'Registrando…' : (descartar ? 'Devolver y dar de baja' : 'Registrar devolución') }}
+              </button>
+            </div>
+          </form>
+        }
+      }
+    </section>
+  </div>
+</section>

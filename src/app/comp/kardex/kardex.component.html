@@ -25,6 +25,18 @@
         <span class="chip chip-off">En el mínimo o por debajo</span>
       }
     </div>
+
+    @if (producto.lotes?.length) {
+      <div class="lotes-saldo">
+        <span class="meta">Lotes con saldo</span>
+        @for (l of producto.lotes; track l.idLote) {
+          <span class="lote-chip">
+            L{{ l.idLote }} · <strong>{{ l.cantidad | number:'1.0-2' }} {{ producto.unidad }}</strong>
+            @if (l.fechaVencimiento) { · vence {{ l.fechaVencimiento }} }
+          </span>
+        }
+      </div>
+    }
   }
 
   <div class="barra">
@@ -47,43 +59,50 @@
   } @else {
     <ul class="movimientos">
       @for (m of movimientos; track m.idMovimiento) {
-        <li [class.mov-click]="abrible(m)"
+        <li class="movimiento" [class.mov-click]="abrible(m)"
             [attr.role]="abrible(m) ? 'button' : null"
             [attr.tabindex]="abrible(m) ? 0 : null"
             [attr.aria-label]="abrible(m) ? 'Abrir el documento de este movimiento' : null"
             (click)="abrir(m)"
             (keydown.enter)="abrir(m)">
-          <div class="cuando">
+          <div class="mov-cab">
             <span class="tipo" [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
               {{ nombreTipo(m.tipo) }}
             </span>
-            <span class="meta">{{ m.fecha }}</span>
+            <span class="fecha">{{ fechaCorta(m.fecha) }}</span>
+            @if (m.area) {
+              <span class="meta">{{ m.area }}</span>
+            }
           </div>
 
-          <div class="detalle">
-            <span class="efecto" [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
-              {{ m.efecto > 0 ? '+' : '' }}{{ m.efecto | number:'1.0-2' }}
-            </span>
+          <div class="mov-det">
+            <strong class="efecto" [class.suma]="m.efecto > 0" [class.resta]="m.efecto < 0">
+              {{ m.efecto > 0 ? '+' : '' }}{{ m.efecto | number:'1.0-2' }} {{ producto?.unidad }}
+            </strong>
             <span class="meta">
               @if (m.idLote) { lote {{ m.idLote }} }
+              @if (m.costoUnitario !== null && m.costoUnitario !== undefined) {
+                · costo {{ m.costoUnitario | number:'1.2-2' }}
+              }
               @if (m.fechaVencimiento) { · vence {{ m.fechaVencimiento }} }
-              @if (m.area) { · {{ m.area }} }
-              @if (m.usuario) { · {{ m.usuario }} }
               @if (m.motivo) { · {{ etiquetaMotivo(m.motivo) }} }
+            </span>
+          </div>
+
+          @if (m.observacion) {
+            <span class="observacion">{{ m.observacion }}</span>
+          }
+
+          <div class="mov-pie">
+            <span class="meta">
+              {{ m.usuario }}
               @if (m.idEntrega) { · ver la entrega }
               @if (m.idIngreso) { · ver el ingreso }
             </span>
-            @if (m.observacion) {
-              <span class="observacion">{{ m.observacion }}</span>
-            }
-          </div>
-
-          <div class="saldos">
-            <span class="meta">antes {{ m.saldoAntes | number:'1.0-2' }}</span>
-            <strong>después {{ m.saldoDespues | number:'1.0-2' }}</strong>
-            @if (m.costoUnitario !== null && m.costoUnitario !== undefined) {
-              <span class="meta">costo {{ m.costoUnitario | number:'1.2-2' }}</span>
-            }
+            <div class="mov-saldo">
+              <span class="meta">antes {{ m.saldoAntes | number:'1.0-2' }}</span>
+              <strong>después {{ m.saldoDespues | number:'1.0-2' }}</strong>
+            </div>
           </div>
         </li>
       } @empty {

@@ -12,12 +12,10 @@
 
   <form class="tarjeta formulario" (ngSubmit)="guardar()">
     <label>Producto
-      <select [(ngModel)]="form.idProducto" name="idProducto" (ngModelChange)="productoCambio()">
-        <option [ngValue]="null">Elegir producto</option>
-        @for (p of productos; track p.idProducto) {
-          <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
-        }
-      </select>
+      <ng-select [items]="productos" bindValue="idProducto" bindLabel="nombre"
+                 [(ngModel)]="form.idProducto" name="idProducto"
+                 (ngModelChange)="productoCambio()"
+                 placeholder="Elegir producto" [clearable]="false"></ng-select>
     </label>
 
     <div class="fila">
@@ -29,7 +27,7 @@
       </label>
 
       <label>Cantidad
-        <input [(ngModel)]="form.cantidad" name="cantidad" type="number" min="0.01" step="0.01"
+        <input [(ngModel)]="form.cantidad" name="cantidad" type="number" min="0.01" step="1"
                inputmode="decimal">
       </label>
     </div>

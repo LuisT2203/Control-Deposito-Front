@@ -29,10 +29,6 @@
   font-size: 0.86rem;
 }
 
-.obligatorio {
-  background: #fffdf2;
-}
-
 .barra {
   display: flex;
   flex-wrap: wrap;
@@ -49,42 +45,81 @@
   width: 100%;
 }
 
+.lotes-saldo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lote-chip {
+  padding: 2px 8px;
+  background: #eef1ea;
+  border-radius: 999px;
+  color: var(--suave);
+  font-size: 0.78rem;
+}
+
+.lote-chip strong {
+  color: var(--tinta);
+}
+
 .movimientos {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
-.movimientos li {
+.movimiento {
   display: grid;
-  grid-template-columns: 140px 1fr auto;
-  gap: 12px;
-  align-items: start;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 14px 16px;
   background: var(--tarjeta);
   border: 1px solid var(--linea);
   border-radius: 12px;
 }
 
-.cuando {
-  display: grid;
-  gap: 2px;
+.mov-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .tipo {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--verde-tenue);
+  color: var(--verde-oscuro);
+  font-size: 0.76rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.detalle {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+.tipo.resta {
+  background: #f7e4e2;
+  color: var(--rojo);
+}
+
+.fecha {
+  color: var(--suave);
+  font-size: 0.82rem;
+}
+
+.mov-det {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .efecto {
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .observacion {
@@ -92,11 +127,24 @@
   overflow-wrap: anywhere;
 }
 
-.saldos {
+.mov-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--linea);
+}
+
+.mov-saldo {
   display: grid;
-  gap: 2px;
   justify-items: end;
   text-align: right;
+}
+
+.mov-saldo strong {
+  font-size: 1.05rem;
 }
 
 .suma {
@@ -108,10 +156,12 @@
 }
 
 .vacio {
-  grid-template-columns: 1fr;
+  display: grid;
   justify-items: center;
   color: var(--suave);
   padding: 26px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
 }
 
 .mov-click {
@@ -138,12 +188,8 @@
   color: var(--rojo);
 }
 
-@media (max-width: 720px) {
-  .movimientos li {
-    grid-template-columns: 1fr;
-  }
-
-  .saldos {
+@media (max-width: 620px) {
+  .mov-saldo {
     justify-items: start;
     text-align: left;
   }

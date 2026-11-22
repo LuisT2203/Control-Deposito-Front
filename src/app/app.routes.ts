@@ -2,10 +2,12 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './admin.guard';
 import { authGuard } from './auth.guard';
 import { AreasComponent } from './comp/areas/areas.component';
+import { AreaFormComponent } from './comp/area-form/area-form.component';
 import { AjustesComponent } from './comp/ajustes/ajustes.component';
 import { BajasComponent } from './comp/bajas/bajas.component';
 import { CambiarClaveComponent } from './comp/cambiar-clave/cambiar-clave.component';
 import { ConsolidadoComponent } from './comp/consolidado/consolidado.component';
+import { DevolucionesComponent } from './comp/devoluciones/devoluciones.component';
 import { EntregaComponent } from './comp/entrega/entrega.component';
 import { EntregasComponent } from './comp/entregas/entregas.component';
 import { IngresoComponent } from './comp/ingreso/ingreso.component';
@@ -29,7 +31,10 @@ export const routes: Routes = [
   { path: 'ingresos/:id', component: IngresoDetalleComponent, canActivate: [authGuard] },
   { path: 'inventario-inicial', component: InventarioInicialComponent, canActivate: [authGuard, adminGuard] },
   { path: 'areas', component: AreasComponent, canActivate: [authGuard] },
+  { path: 'areas/nueva', component: AreaFormComponent, canActivate: [authGuard, adminGuard] },
+  { path: 'areas/:id/editar', component: AreaFormComponent, canActivate: [authGuard, adminGuard] },
   { path: 'entregas', component: EntregasComponent, canActivate: [authGuard] },
+  { path: 'devoluciones', component: DevolucionesComponent, canActivate: [authGuard] },
   { path: 'entregas/nueva', component: EntregaComponent, canActivate: [authGuard] },
   { path: 'entregas/personal', component: EntregaComponent, canActivate: [authGuard], data: { modo: 'PERSONAL' } },
   { path: 'bajas', component: BajasComponent, canActivate: [authGuard] },

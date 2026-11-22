@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { LoteDisponible } from '../../model/entrega';
 import { Producto } from '../../model/producto';
 import { MovimientoEspecialService } from '../../service/movimiento-especial.service';
@@ -19,7 +20,7 @@ type TipoAjuste = 'AJUSTE_MAS' | 'AJUSTE_MENOS';
 @Component({
   selector: 'app-ajustes',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, RouterLink],
+  imports: [FormsModule, DecimalPipe, RouterLink, NgSelectModule],
   templateUrl: './ajustes.component.html',
   styleUrl: './ajustes.component.css'
 })

@@ -32,6 +32,11 @@
   color: #fff;
 }
 
+.logo .ic {
+  width: 24px;
+  height: 24px;
+}
+
 .texto {
   display: grid;
   line-height: 1.05;
@@ -222,6 +227,7 @@
 .hoja-link {
   display: flex;
   align-items: center;
+  gap: 9px;
   min-height: 48px;
   padding: 6px 10px;
   background: var(--tarjeta);
@@ -232,6 +238,16 @@
   text-align: left;
   color: inherit;
   text-decoration: none;
+}
+
+.hoja-link .ic {
+  width: 20px;
+  height: 20px;
+  color: var(--suave);
+}
+
+.hoja-link.on .ic {
+  color: var(--verde-oscuro);
 }
 
 .hoja-link:hover {

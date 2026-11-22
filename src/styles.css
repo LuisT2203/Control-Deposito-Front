@@ -63,6 +63,17 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+.ic {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
 h1,
 h2,
 p {
@@ -193,4 +204,41 @@ button:disabled {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Selector con búsqueda: se ve como los inputs del sistema. */
+.ng-select .ng-select-container {
+  min-height: 44px;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  background: var(--tarjeta);
+  box-shadow: none;
+  font: inherit;
+}
+
+.ng-select.ng-select-focused .ng-select-container {
+  border-color: var(--verde);
+  box-shadow: 0 0 0 2px var(--verde-tenue);
+}
+
+.ng-select .ng-value-container {
+  padding-left: 12px;
+}
+
+.ng-select .ng-placeholder {
+  color: var(--suave);
+}
+
+.ng-select .ng-dropdown-panel {
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ng-select .ng-option {
+  font-size: 0.95rem;
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container {
+  padding: 4px 6px;
 }

@@ -60,85 +60,57 @@
     <div class="dos-columnas">
       <section class="tarjeta">
         <h2>Por producto</h2>
-        <div class="tabla-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th class="num">Entregado</th>
-                <th class="num">Devuelto</th>
-                <th class="num">Neto</th>
-                <th class="num">Costo</th>
-                <th class="num">Mes anterior</th>
-                <th class="num">Variación</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (p of consolidado.productos; track p.idProducto) {
-                <tr>
-                  <td>
-                    <strong>{{ p.producto }}</strong>
-                    <span class="detalle">{{ p.unidad }}</span>
-                  </td>
-                  <td class="num">{{ p.entregado | number:'1.0-2' }}</td>
-                  <td class="num">{{ p.devuelto | number:'1.0-2' }}</td>
-                  <td class="num">{{ p.neto | number:'1.0-2' }}</td>
-                  <td class="num">$ {{ p.costo | number:'1.0-2' }}</td>
-                  <td class="num">{{ p.netoMesAnterior | number:'1.0-2' }}</td>
-                  <td class="num">
-                    <span class="variacion" [class.mas]="p.variacion > 0" [class.menos]="p.variacion < 0">
-                      {{ p.variacion > 0 ? '+' : '' }}{{ p.variacion | number:'1.0-2' }}
-                      @if (p.variacionPorcentaje !== null && p.variacionPorcentaje !== undefined) {
-                        <small>
-                          ({{ p.variacionPorcentaje > 0 ? '+' : '' }}{{ p.variacionPorcentaje | number:'1.0-1' }} %)
-                        </small>
-                      }
-                    </span>
-                  </td>
-                </tr>
-              } @empty {
-                <tr><td colspan="7" class="vacio">Sin consumo de productos este mes.</td></tr>
-              }
-            </tbody>
-          </table>
+        <div class="filas">
+          @for (p of consolidado.productos; track p.idProducto) {
+            <div class="fila">
+              <div class="principal">
+                <strong>{{ p.producto }}</strong>
+                <span class="detalle">
+                  {{ p.entregado | number:'1.0-2' }} {{ p.unidad }} ·
+                  devuelto {{ p.devuelto | number:'1.0-2' }} ·
+                  neto {{ p.neto | number:'1.0-2' }}
+                </span>
+              </div>
+              <div class="cifra">
+                <strong>$ {{ p.costo | number:'1.0-2' }}</strong>
+                <span class="detalle" [class.mas]="p.variacion > 0" [class.menos]="p.variacion < 0">
+                  mes anterior {{ p.netoMesAnterior | number:'1.0-2' }}
+                  @if (p.variacionPorcentaje !== null && p.variacionPorcentaje !== undefined) {
+                    ({{ p.variacion > 0 ? '+' : '' }}{{ p.variacionPorcentaje | number:'1.0-1' }} %)
+                  }
+                </span>
+              </div>
+            </div>
+          } @empty {
+            <p class="vacio">Sin consumo de productos este mes.</p>
+          }
         </div>
       </section>
 
       <section class="tarjeta">
         <h2>Por área</h2>
-        <div class="tabla-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Área</th>
-                <th class="num">Entregado</th>
-                <th class="num">Devuelto</th>
-                <th class="num">Cantidad</th>
-                <th class="num">Días promedio</th>
-                <th class="num">Períodos</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (a of consolidado.areas; track a.idArea) {
-                <tr>
-                  <td><strong>{{ a.area }}</strong></td>
-                  <td class="num">{{ a.entregado | number:'1.0-2' }}</td>
-                  <td class="num">{{ a.devuelto | number:'1.0-2' }}</td>
-                  <td class="num">{{ a.cantidad | number:'1.0-2' }}</td>
-                  <td class="num">
-                    @if (a.diasPromedio !== null && a.diasPromedio !== undefined) {
-                      {{ a.diasPromedio | number:'1.0-1' }} días
-                    } @else {
-                      —
-                    }
-                  </td>
-                  <td class="num">{{ a.periodos }}</td>
-                </tr>
-              } @empty {
-                <tr><td colspan="6" class="vacio">Sin consumo por área este mes.</td></tr>
-              }
-            </tbody>
-          </table>
+        <div class="filas">
+          @for (a of consolidado.areas; track a.idArea) {
+            <div class="fila">
+              <div class="principal">
+                <strong>{{ a.area }}</strong>
+                <span class="detalle">
+                  {{ a.cantidad | number:'1.0-2' }} entregados netos ·
+                  @if (a.diasPromedio !== null && a.diasPromedio !== undefined) {
+                    {{ a.diasPromedio | number:'1.0-1' }} días promedio
+                  } @else {
+                    sin período cerrado
+                  }
+                </span>
+              </div>
+              <div class="cifra">
+                <strong>{{ a.periodos }}</strong>
+                <span class="detalle">{{ a.periodos === 1 ? 'período' : 'períodos' }}</span>
+              </div>
+            </div>
+          } @empty {
+            <p class="vacio">Sin consumo por área este mes.</p>
+          }
         </div>
       </section>
     </div>

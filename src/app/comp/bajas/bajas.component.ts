@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { LoteDisponible } from '../../model/entrega';
 import { Producto } from '../../model/producto';
 import { MovimientoEspecialService } from '../../service/movimiento-especial.service';
@@ -16,7 +17,7 @@ import { mensajeError } from '../../utils/mensaje-error';
 @Component({
   selector: 'app-bajas',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, NgSelectModule],
   templateUrl: './bajas.component.html',
   styleUrl: './bajas.component.css'
 })

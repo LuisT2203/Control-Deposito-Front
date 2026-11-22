@@ -6,6 +6,7 @@ import { AuthService } from './service/auth.service';
 interface Seccion {
   label: string;
   ruta: string;
+  icono: string;
   /** Solo para ADMIN. */
   admin?: boolean;
   /** Acceso que lleva a una pantalla existente, sin resaltarse solo. */
@@ -28,12 +29,12 @@ export class AppComponent {
 
   /** Los seis accesos de la barra, como en el prototipo. */
   readonly principales: Seccion[] = [
-    { label: 'Inicio', ruta: '/inicio' },
-    { label: 'Productos', ruta: '/productos' },
-    { label: 'Áreas', ruta: '/areas' },
-    { label: 'Entrega de área', ruta: '/entregas/nueva' },
-    { label: 'Al personal', ruta: '/entregas/personal' },
-    { label: 'Historial', ruta: '/entregas' }
+    { label: 'Inicio', ruta: '/inicio', icono: 'casa' },
+    { label: 'Productos', ruta: '/productos', icono: 'caja' },
+    { label: 'Áreas', ruta: '/areas', icono: 'edificio' },
+    { label: 'Entrega de área', ruta: '/entregas/nueva', icono: 'salida' },
+    { label: 'Al personal', ruta: '/entregas/personal', icono: 'usuarios' },
+    { label: 'Historial', ruta: '/entregas', icono: 'lista' }
   ];
 
   private readonly grupos: Grupo[] = [
@@ -41,21 +42,21 @@ export class AppComponent {
     {
       titulo: 'Registrar',
       secciones: [
-        { label: 'Ingreso', ruta: '/ingresos', admin: true },
-        { label: 'Devolución', ruta: '/entregas', alias: true },
-        { label: 'Baja', ruta: '/bajas' },
-        { label: 'Ajuste', ruta: '/ajustes', admin: true }
+        { label: 'Ingreso', ruta: '/ingresos', icono: 'entrada', admin: true },
+        { label: 'Devolución', ruta: '/devoluciones', icono: 'retorno' },
+        { label: 'Baja', ruta: '/bajas', icono: 'baja' },
+        { label: 'Ajuste', ruta: '/ajustes', icono: 'ajuste', admin: true }
       ]
     },
     {
       titulo: 'Consultar',
       secciones: [
-        { label: 'Kárdex', ruta: '/productos', alias: true },
-        { label: 'Períodos', ruta: '/periodos' },
-        { label: 'Consolidado', ruta: '/consolidado', admin: true },
-        { label: 'Inventario inicial', ruta: '/inventario-inicial', admin: true },
-        { label: 'Usuarios', ruta: '/usuarios', admin: true },
-        { label: 'Cambiar clave', ruta: '/clave' }
+        { label: 'Kárdex', ruta: '/productos', icono: 'kardex', alias: true },
+        { label: 'Períodos', ruta: '/periodos', icono: 'calendario' },
+        { label: 'Consolidado', ruta: '/consolidado', icono: 'grafico', admin: true },
+        { label: 'Inventario inicial', ruta: '/inventario-inicial', icono: 'entrada', admin: true },
+        { label: 'Usuarios', ruta: '/usuarios', icono: 'usuarios', admin: true },
+        { label: 'Cambiar clave', ruta: '/clave', icono: 'llave' }
       ]
     }
   ];

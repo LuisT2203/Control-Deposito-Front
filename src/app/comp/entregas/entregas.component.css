@@ -149,51 +149,59 @@
   padding: 12px 14px 14px;
 }
 
-.lineas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
+.tabla-scroll {
+  overflow-x: auto;
 }
 
-.lineas li {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr auto;
-  gap: 2px 12px;
-  align-items: baseline;
-  padding-bottom: 10px;
-  border-bottom: 1px dashed var(--linea);
+.detalle-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
 }
 
-.lineas li:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.detalle-tabla th,
+.detalle-tabla td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+  vertical-align: top;
 }
 
-.lineas .meta {
-  grid-column: 1 / -1;
-}
-
-.producto {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.destino {
+.detalle-tabla th {
   color: var(--suave);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
-.cantidad {
-  font-weight: 700;
+.detalle-tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.detalle-tabla .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.detalle-tabla .accion {
   text-align: right;
 }
 
-.lineas li > .devolver,
-.lineas li > .devolucion,
-.lineas li > .devuelto {
-  grid-column: 1 / -1;
-  justify-self: start;
+.detalle-tabla .devolver {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.82rem;
+}
+
+.fila-devolucion td {
+  background: rgba(0, 0, 0, 0.02);
+  border-bottom: 0;
+}
+
+.fila-devolucion .devolucion {
+  margin-top: 0;
 }
 
 .devuelto {

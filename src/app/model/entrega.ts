@@ -59,6 +59,7 @@ export interface EntregaResumen {
   observacion?: string | null;
   cantidadLineas: number;
   cantidadDestinos: number;
+  total: number;
 }
 
 /** Cuánto se entregó de un producto con el filtro elegido. */

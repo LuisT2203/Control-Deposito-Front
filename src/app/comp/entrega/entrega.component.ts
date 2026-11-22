@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { Area } from '../../model/area';
 import { Entrega, LineaEntrega, LoteDisponible } from '../../model/entrega';
 import { Persona } from '../../model/persona';
@@ -25,7 +26,7 @@ interface LineaForm {
 @Component({
   selector: 'app-entrega',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, RouterLink],
+  imports: [FormsModule, DecimalPipe, RouterLink, NgSelectModule],
   templateUrl: './entrega.component.html',
   styleUrl: './entrega.component.css'
 })

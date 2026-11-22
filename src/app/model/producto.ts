@@ -1,5 +1,11 @@
 export type UnidadMedida = 'UND' | 'KG' | 'LT' | 'GALON' | 'COSTAL';
 
+export interface LoteResumen {
+  idLote: number;
+  cantidad: number;
+  fechaVencimiento?: string | null;
+}
+
 export interface Producto {
   idProducto?: number;
   nombre: string;
@@ -11,6 +17,8 @@ export interface Producto {
   activo: boolean;
   /** Saldo calculado por el servidor; nunca se envía al guardar. */
   stock?: number;
+  /** Lotes con saldo, del que vence primero al último. */
+  lotes?: LoteResumen[];
   actualizadoEn?: string;
   actualizadoPor?: string;
 }

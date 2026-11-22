@@ -22,12 +22,10 @@
       </label>
 
       <label>Producto
-        <select [(ngModel)]="idProducto" name="idProducto" (ngModelChange)="cargar()">
-          <option [ngValue]="null">Todos los del área</option>
-          @for (p of productosDelArea; track p.idProducto) {
-            <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
-          }
-        </select>
+        <ng-select [items]="productosDelArea" bindValue="idProducto" bindLabel="nombre"
+                   [(ngModel)]="idProducto" name="idProducto"
+                   (ngModelChange)="cargar()"
+                   placeholder="Todos los del área" [clearable]="true"></ng-select>
       </label>
     </div>
   </div>
@@ -90,41 +88,51 @@
           </div>
         </header>
 
-        <ul class="periodos">
-          @for (p of g.periodos; track p.idPeriodo) {
-            <li>
-              <div class="datos">
-                <strong>
-                  {{ p.fechaInicio }}
-                  @if (p.abierto) {
-                    → en curso
-                  } @else {
-                    → {{ p.fechaFin }}
-                  }
-                </strong>
-                <span class="detalle">
-                  @if (p.abierto) {
-                    sin cerrar
-                  } @else {
-                    {{ p.dias }} días
-                  }
-                  · {{ p.cantidadEntregada | number:'1.0-2' }} {{ p.unidad }}
-                  en {{ p.entregas }} {{ p.entregas === 1 ? 'entrega' : 'entregas' }}
-                  @if (p.cantidadDevuelta > 0) {
-                    · devuelto {{ p.cantidadDevuelta | number:'1.0-2' }}
-                  }
-                </span>
-                @if (p.motivoCierre) {
-                  <span class="detalle">Cerró {{ p.usuarioCierre }}: {{ p.motivoCierre }}</span>
-                }
-              </div>
-
-              @if (esAdmin && p.abierto) {
-                <button class="mini" type="button" (click)="abrirCierre(p)">Cerrar período</button>
+        <div class="tabla-scroll">
+          <table class="periodos-tabla">
+            <thead>
+              <tr>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th class="num">Días</th>
+                <th class="num">Entregado</th>
+                <th class="num">Devuelto</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of g.periodos; track p.idPeriodo) {
+                <tr>
+                  <td>{{ p.fechaInicio }}</td>
+                  <td>{{ p.abierto ? '—' : p.fechaFin }}</td>
+                  <td class="num">{{ p.abierto ? '—' : p.dias }}</td>
+                  <td class="num">
+                    {{ p.cantidadEntregada | number:'1.0-2' }} {{ p.unidad }}
+                    <span class="detalle">
+                      {{ p.entregas }} {{ p.entregas === 1 ? 'entrega' : 'entregas' }}
+                    </span>
+                  </td>
+                  <td class="num">{{ p.cantidadDevuelta | number:'1.0-2' }}</td>
+                  <td>
+                    @if (p.abierto) {
+                      <span class="chip">En curso</span>
+                    } @else if (p.motivoCierre) {
+                      <span class="detalle">Cerró {{ p.usuarioCierre }}: {{ p.motivoCierre }}</span>
+                    } @else {
+                      <span class="detalle">Cerrado por la entrega siguiente</span>
+                    }
+                  </td>
+                  <td class="accion">
+                    @if (esAdmin && p.abierto) {
+                      <button class="mini" type="button" (click)="abrirCierre(p)">Cerrar período</button>
+                    }
+                  </td>
+                </tr>
               }
-            </li>
-          }
-        </ul>
+            </tbody>
+          </table>
+        </div>
       </article>
     }
   }

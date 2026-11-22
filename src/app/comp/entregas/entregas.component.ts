@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { forkJoin } from 'rxjs';
 import { Area } from '../../model/area';
 import { Entrega, EntregaResumen, FiltroEntregas, MovimientoEntrega, TotalEntrega } from '../../model/entrega';
@@ -29,7 +30,7 @@ interface DevuelveForm {
 @Component({
   selector: 'app-entregas',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, RouterLink],
+  imports: [FormsModule, DecimalPipe, RouterLink, NgSelectModule],
   templateUrl: './entregas.component.html',
   styleUrl: './entregas.component.css'
 })

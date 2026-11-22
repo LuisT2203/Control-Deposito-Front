@@ -151,3 +151,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+.lotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.lote-chip {
+  padding: 2px 8px;
+  background: #eef1ea;
+  border-radius: 999px;
+  color: var(--suave);
+  font-size: 0.78rem;
+}
+
+.lote-chip strong {
+  color: var(--tinta);
+}
+
+.lista .datos strong {
+  font-size: 1rem;
+}
+
+.lista .stock strong {
+  font-size: 1.4rem;
+}

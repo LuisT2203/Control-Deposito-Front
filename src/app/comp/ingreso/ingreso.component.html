@@ -47,21 +47,18 @@
             <legend>{{ etiquetaLinea(linea, $index) }}</legend>
 
             <label class="producto">Producto
-              <select [(ngModel)]="linea.idProducto" [name]="'producto' + $index">
-                <option [ngValue]="null">Elegir producto</option>
-                @for (p of productos; track p.idProducto) {
-                  <option [ngValue]="p.idProducto">{{ p.nombre }}</option>
-                }
-              </select>
+              <ng-select [items]="productos" bindValue="idProducto" bindLabel="nombre"
+                         [(ngModel)]="linea.idProducto" [name]="'producto' + $index"
+                         placeholder="Elegir producto" [clearable]="false"></ng-select>
             </label>
             <label>Cantidad
               <input [(ngModel)]="linea.cantidad" [name]="'cantidad' + $index"
-                     type="number" min="0.01" step="0.01" inputmode="decimal">
+                     type="number" min="0.01" step="1" inputmode="decimal" placeholder="0">
             </label>
 
             <label>Costo unitario
               <input [(ngModel)]="linea.costoUnitario" [name]="'costo' + $index"
-                     type="number" min="0.01" step="0.01" inputmode="decimal">
+                     type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0">
             </label>
 
             <label>Vence

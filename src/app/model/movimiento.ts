@@ -16,11 +16,14 @@ export interface Movimiento {
   cantidad: number;
   /** Cantidad con el signo ya aplicado: negativa en las salidas. */
   efecto: number;
-  saldoAntes: number;
-  saldoDespues: number;
+  saldoAntes?: number | null;
+  saldoDespues?: number | null;
   costoUnitario?: number | null;
   idLote?: number | null;
   fechaVencimiento?: string | null;
+  idProducto?: number | null;
+  producto?: string | null;
+  unidad?: string | null;
   idArea?: number | null;
   area?: string | null;
   /** Documento que originó el movimiento: la entrega o el ingreso. */

@@ -1,0 +1,64 @@
+<section class="pantalla">
+  <header class="cabecera">
+    <div>
+      <p class="eyebrow">Áreas</p>
+      <h1>{{ titulo }}</h1>
+      <p class="ayuda">
+        El área tiene una persona a cargo y solo los productos que se controlan ahí.
+        Buscá y elegí los productos sin recorrer todo el catálogo.
+      </p>
+    </div>
+    <a class="secundario" routerLink="/areas">Volver al listado</a>
+  </header>
+
+  @if (cargando) {
+    <p class="ayuda">Cargando el área…</p>
+  } @else {
+    <form class="tarjeta formulario" (ngSubmit)="guardar()">
+      <label>Nombre
+        <input [(ngModel)]="form.nombre" name="nombre" maxlength="80" required
+               placeholder="Baño 1">
+      </label>
+
+      <div class="fila">
+        <label>Número
+          <input [(ngModel)]="form.numero" name="numero" maxlength="10"
+                 placeholder="Opcional">
+        </label>
+        <label>Tipo
+          <select [(ngModel)]="form.tipo" name="tipo">
+            @for (t of tipos; track t.valor) {
+              <option [value]="t.valor">{{ t.etiqueta }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <label>Persona a cargo
+        <select [(ngModel)]="form.idPersona" name="idPersona" required>
+          @for (p of personasDisponibles; track p.idPersona) {
+            <option [ngValue]="p.idPersona">{{ p.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Productos que se controlan
+        <ng-select [items]="productosDisponibles" bindValue="idProducto" bindLabel="nombre"
+                   [multiple]="true" [(ngModel)]="form.idsProductos" name="idsProductos"
+                   [closeOnSelect]="false" [clearable]="true"
+                   placeholder="Buscar y elegir productos"></ng-select>
+      </label>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <div class="acciones">
+        <button class="primario" type="submit" [disabled]="guardando">
+          {{ guardando ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button class="secundario" type="button" (click)="cancelar()">Cancelar</button>
+      </div>
+    </form>
+  }
+</section>

@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { Ingreso, LineaIngreso } from '../../model/ingreso';
 import { Producto } from '../../model/producto';
 import { IngresoService } from '../../service/ingreso.service';
@@ -19,7 +20,7 @@ interface LineaForm {
 @Component({
   selector: 'app-ingreso',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, RouterLink],
+  imports: [FormsModule, DecimalPipe, RouterLink, NgSelectModule],
   templateUrl: './ingreso.component.html',
   styleUrl: './ingreso.component.css'
 })

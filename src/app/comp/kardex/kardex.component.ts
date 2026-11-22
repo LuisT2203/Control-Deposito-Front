@@ -54,7 +54,8 @@ export class KardexComponent implements OnInit {
 
   get saldo(): number {
     if (this.movimientos.length) {
-      return this.movimientos[this.movimientos.length - 1].saldoDespues;
+      const ultimo = this.movimientos[this.movimientos.length - 1];
+      return ultimo.saldoDespues ?? this.producto?.stock ?? 0;
     }
     return this.producto?.stock ?? 0;
   }
@@ -69,6 +70,11 @@ export class KardexComponent implements OnInit {
 
   etiquetaMotivo(motivo?: MotivoBaja | null): string {
     return motivo ? MOTIVOS[motivo] ?? motivo : '';
+  }
+
+  fechaCorta(fecha: string): string {
+    const [anio, mes, dia] = fecha.split('-');
+    return `${dia}/${mes}/${anio}`;
   }
 
   cargarProducto(): void {
