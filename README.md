@@ -1,31 +1,72 @@
-<<<<<<< HEAD
-# InventarioWeb
+# Depósito del colegio · Web
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.6.
+Front del inventario del depósito de limpieza. Angular 17 standalone, sin librería de componentes salvo `@ng-select/ng-select` para los selectores con búsqueda.
 
-## Development server
+## Pantallas
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+| Ruta | Qué hace | Rol |
+|---|---|---|
+| `/login` | Entrada con usuario y clave | público |
+| `/inicio` | Alertas, accesos y últimos movimientos | ambos |
+| `/productos` · `/productos/:id/kardex` | Catálogo con lotes y kárdex | ambos |
+| `/productos/importar` | Alta de productos por Excel | ADMIN |
+| `/areas` · `/areas/:id/editar` | Áreas y personal; edición aparte con multi-select | ambos / ADMIN |
+| `/entregas` | Historial con total y detalle por línea | ambos |
+| `/entregas/nueva` · `/entregas/personal` | Entrega de área y al personal | ambos |
+| `/devoluciones` | Devolución desde una entrega (también «devolver y descartar») | ambos |
+| `/bajas` · `/ajustes` | Baja con motivo; ajuste con observación | ambos / ADMIN |
+| `/ingresos` · `/ingresos/:id` | Compra con lote y vencimiento | ADMIN |
+| `/periodos` · `/consolidado` | Períodos por área y consolidado mensual | ambos / ADMIN |
+| `/inventario-inicial` | Conteo de apertura desde Excel | ADMIN |
+| `/usuarios` | Alta, estado y clave | ADMIN |
 
-## Code scaffolding
+## Desarrollo
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Requiere la API en `http://localhost:8081`.
+
+```powershell
+npm install
+npx ng serve --port 4201
+```
+
+Abrir `http://localhost:4201`. La URL de la API sale de `src/environments/environment.ts`.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```powershell
+npx ng build --configuration production
+```
 
-## Running unit tests
+La salida queda en `dist/deposito-web/browser`.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Docker
 
-## Running end-to-end tests
+El `Dockerfile` compila en modo producción y sirve con Nginx. `API_URL` se inyecta como argumento de build y reemplaza `__API_URL__` en `environment.production.ts`:
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+```powershell
+docker build --build-arg API_URL=https://api.mi-dominio -t deposito-web .
+```
 
-## Further help
+`nginx.conf` sirve la SPA con fallback a `index.html` y agrega cabeceras de seguridad (CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`).
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
-=======
-# Control-Inventario-Front
->>>>>>> 456285ae006b6cb8e7a1e9a662d6d448f37cbed9
+## Sesión
+
+- El token y el refresco viven en `localStorage` (`inv_token`, `inv_refresh`, `inv_usuario`).
+- El interceptor agrega `Authorization: Bearer` y renueva el token una sola vez aunque lleguen varios 401 a la vez.
+- Solo cierra la sesión ante 401, no ante cualquier error.
+
+## Estructura
+
+```
+src/app/
+  comp/        pantallas standalone
+  model/       interfaces del dominio
+  service/     HTTP y estado de sesión
+  utils/       mensajes de error
+```
+
+## Notas
+
+- Las cantidades suben de a 1; los costos quedan con dos decimales.
+- La tipografía usa la misma pila que el prototipo (Segoe UI en Windows).
+- No hay pruebas unitarias del front todavía; la verificación es por recorrido y capturas.
