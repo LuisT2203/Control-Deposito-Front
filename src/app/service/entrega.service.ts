@@ -43,6 +43,13 @@ export class EntregaService {
     );
   }
 
+  /** Cuándo se entregó por última vez ese producto a esa área (ISO) o null. */
+  ultima(idArea: number, idProducto: number): Observable<string | null> {
+    return this.http.get<MensajeResponse>(`${this.baseURL}/ultima`, { params: { idArea, idProducto } }).pipe(
+      map(resp => (resp.object as string | null) ?? null)
+    );
+  }
+
   private parametros(filtro: FiltroEntregas): Record<string, string> {
     const params: Record<string, string> = {};
     if (filtro.tipo) {

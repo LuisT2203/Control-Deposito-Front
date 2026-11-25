@@ -229,6 +229,17 @@ button:disabled {
   border-radius: 10px;
   box-shadow: none;
   font: inherit;
+  min-width: 0;
+}
+
+/* El nombre largo no debe empujar el control fuera de su columna. */
+.ng-select .ng-value-label {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .ng-select.ng-select-single .ng-select-container {

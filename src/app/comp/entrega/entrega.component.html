@@ -114,8 +114,8 @@
               <div class="fila-producto">
                 <label>Producto
                   <ng-select [items]="productosDisponibles(grupo)" bindValue="idProducto" bindLabel="nombre"
-                             [(ngModel)]="linea.idProducto" [name]="'producto' + linea.uid"
-                             (ngModelChange)="productoCambio(grupo, linea)"
+                             [ngModel]="linea.idProducto" [name]="'producto' + linea.uid"
+                             (ngModelChange)="productoCambio(grupo, linea, $event)"
                              placeholder="Elegir producto" [clearable]="false"></ng-select>
                 </label>
 
@@ -126,7 +126,7 @@
                     </option>
                     @for (l of linea.lotes; track l.idLote) {
                       <option [ngValue]="l.idLote" [disabled]="l.vencido">
-                        {{ etiquetaLote(l) }}{{ l.idLote === loteSugerido(linea)?.idLote ? ' (vence primero)' : '' }}
+                        {{ etiquetaLote(l) }}
                       </option>
                     }
                   </select>
@@ -148,6 +148,9 @@
                 <p class="nota-linea">
                   A un área se entrega una unidad por vez de este producto.
                 </p>
+              }
+              @if (linea.aviso) {
+                <p class="nota-linea alerta">{{ linea.aviso }}</p>
               }
               @if (!linea.cargandoLotes && linea.idProducto && linea.lotes.length === 0) {
                 <p class="nota-linea alerta">Este producto no tiene saldo en ningún lote.</p>
@@ -171,13 +174,35 @@
         <span class="total-linea">Total: <strong>{{ total | number:'1.2-2' }}</strong></span>
       </div>
 
+      @if (repeticiones.length) {
+        <div class="tarjeta alerta-repeticion">
+          <h2>Ya se entregó hace menos de 24 horas</h2>
+          <ul>
+            @for (r of repeticiones; track r) {
+              <li>{{ r }}</li>
+            }
+          </ul>
+          <p class="ayuda">
+            Registrar otra entrega cierra el período abierto y abre uno nuevo con la fecha de hoy,
+            aunque quede en 0 días.
+          </p>
+          <div class="acciones">
+            <button class="primario" type="button" (click)="confirmarRepeticionAhora()"
+                    [disabled]="guardando">
+              {{ guardando ? 'Registrando…' : 'Registrar igual' }}
+            </button>
+            <button class="secundario" type="button" (click)="cancelarRepeticion()">Revisar</button>
+          </div>
+        </div>
+      }
+
       @if (error) {
         <p class="error">{{ error }}</p>
       }
 
       <div class="acciones">
-        <button class="primario" type="submit" [disabled]="guardando">
-          {{ guardando ? 'Registrando…' : (esPersonal ? 'Registrar entrega al personal' : 'Registrar entrega') }}
+        <button class="primario" type="submit" [disabled]="guardando || consultando">
+          {{ consultando ? 'Revisando…' : (guardando ? 'Registrando…' : (esPersonal ? 'Registrar entrega al personal' : 'Registrar entrega')) }}
         </button>
       </div>
     </form>

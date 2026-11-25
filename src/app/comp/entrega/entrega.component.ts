@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { forkJoin, map } from 'rxjs';
 import { Area } from '../../model/area';
 import { Entrega, LineaEntrega, LoteDisponible } from '../../model/entrega';
 import { Persona } from '../../model/persona';
@@ -21,6 +22,8 @@ interface LineaForm {
   cantidad: number | null;
   lotes: LoteDisponible[];
   cargandoLotes: boolean;
+  /** Aviso inmediato de la propia línea (por ejemplo, producto repetido). */
+  aviso: string | null;
 }
 
 /** El área se elige una vez y adentro van sus productos, como en el prototipo. */
@@ -54,8 +57,11 @@ export class EntregaComponent implements OnInit {
   observacion = '';
   cargando = false;
   guardando = false;
+  consultando = false;
   error = '';
   ultimo: Entrega | null = null;
+  /** Entregas repetidas en menos de 24 h que esperan confirmación. */
+  repeticiones: string[] = [];
 
   private cacheLotes = new Map<number, LoteDisponible[]>();
 
@@ -237,17 +243,22 @@ export class EntregaComponent implements OnInit {
   }
 
   etiquetaLote(lote: LoteDisponible): string {
-    const vence = lote.fechaVencimiento ? `vence ${lote.fechaVencimiento}` : 'sin vencimiento';
-    const saldo = `quedan ${lote.saldo}`;
+    const vence = lote.fechaVencimiento ? `vence ${this.fechaCorta(lote.fechaVencimiento)}` : 'sin venc.';
     return lote.vencido
       ? `Lote ${lote.idLote} · ${vence} · vencido`
-      : `Lote ${lote.idLote} · ${vence} · ${saldo}`;
+      : `Lote ${lote.idLote} · ${vence} · ${lote.saldo}`;
+  }
+
+  private fechaCorta(iso: string): string {
+    const [anio, mes, dia] = iso.split('-');
+    return `${dia}/${mes}/${anio.slice(2)}`;
   }
 
   /** Cambiar el área del grupo limpia los productos que no van en ella. */
   areaCambio(grupo: GrupoForm): void {
     const disponibles = this.productosDisponibles(grupo);
     for (const linea of grupo.lineas) {
+      linea.aviso = null;
       if (linea.idProducto && !disponibles.some(p => p.idProducto === linea.idProducto)) {
         this.limpiarLinea(linea);
       } else if (this.limitaUna(grupo, linea)) {
@@ -256,28 +267,44 @@ export class EntregaComponent implements OnInit {
     }
   }
 
-  productoCambio(grupo: GrupoForm, linea: LineaForm): void {
+  productoCambio(grupo: GrupoForm, linea: LineaForm, idProducto: number | null): void {
+    linea.aviso = null;
+    linea.idProducto = idProducto;
+    const repetido = idProducto !== null
+      && grupo.lineas.some(otra => otra !== linea && otra.idProducto === idProducto);
+    if (repetido) {
+      const nombre = this.productos.find(p => p.idProducto === idProducto)?.nombre ?? 'Ese producto';
+      const area = this.areaDeGrupo(grupo)?.nombre;
+      // Se limpia en el siguiente turno: ng-select necesita registrar primero el
+      // valor elegido para que el cambio a nulo lo borre de la pantalla.
+      setTimeout(() => {
+        this.limpiarLinea(linea);
+        linea.cantidad = 1;
+        linea.aviso = `Ya agregaste ${nombre}${area ? ' a ' + area : ''} en esta entrega.`;
+      });
+      return;
+    }
     linea.idLote = null;
     linea.lotes = [];
     const producto = this.productoDe(linea);
-    const idProducto = producto?.idProducto;
-    if (!idProducto) {
+    const idProd = producto?.idProducto;
+    if (!idProd) {
       return;
     }
     if (this.limitaUna(grupo, linea)) {
       linea.cantidad = 1;
     }
-    const cacheado = this.cacheLotes.get(idProducto);
+    const cacheado = this.cacheLotes.get(idProd);
     if (cacheado) {
       linea.lotes = cacheado;
       this.sugerirLote(linea);
       return;
     }
     linea.cargandoLotes = true;
-    this.productosService.lotes(idProducto).subscribe({
+    this.productosService.lotes(idProd).subscribe({
       next: (lotes) => {
         linea.cargandoLotes = false;
-        this.cacheLotes.set(idProducto, lotes);
+        this.cacheLotes.set(idProd, lotes);
         linea.lotes = lotes;
         this.sugerirLote(linea);
       },
@@ -320,7 +347,7 @@ export class EntregaComponent implements OnInit {
     }
   }
 
-  guardar(): void {
+  guardar(forzar = false): void {
     if (this.guardando) {
       return;
     }
@@ -380,15 +407,55 @@ export class EntregaComponent implements OnInit {
       }
     }
 
+    const avisos = this.lineasParaAviso();
+    if (!forzar && avisos.length) {
+      this.consultando = true;
+      forkJoin(avisos.map(a => this.entregaService.ultima(a.idArea, a.idProducto).pipe(
+        map(fecha => ({ ...a, fecha }))
+      ))).subscribe({
+        next: (resultados) => {
+          this.consultando = false;
+          const recientes = resultados
+            .filter(r => r.fecha && this.esReciente(r.fecha))
+            .map(r => `${r.producto} · ${r.area}: ${this.textoUltima(r.fecha as string)}`);
+          if (recientes.length) {
+            this.repeticiones = recientes;
+            return;
+          }
+          this.enviar(lineas, false);
+        },
+        error: () => {
+          this.consultando = false;
+          this.enviar(lineas, false);
+        }
+      });
+      return;
+    }
+    this.enviar(lineas, forzar);
+  }
+
+  /** La persona vio el aviso y decide registrar igual (cierra y abre período). */
+  confirmarRepeticionAhora(): void {
+    this.repeticiones = [];
+    this.guardar(true);
+  }
+
+  cancelarRepeticion(): void {
+    this.repeticiones = [];
+  }
+
+  private enviar(lineas: LineaEntrega[], forzar: boolean): void {
     this.guardando = true;
     this.entregaService.registrar({
       tipo: this.modo,
-      idPersona: this.idPersona,
+      idPersona: this.idPersona ?? undefined,
       observacion: this.observacion.trim() || null,
-      lineas
+      lineas,
+      confirmarRepeticion: forzar
     }).subscribe({
       next: (guardada) => {
         this.guardando = false;
+        this.repeticiones = [];
         this.ultimo = guardada;
         this.idPersona = null;
         this.observacion = '';
@@ -400,6 +467,39 @@ export class EntregaComponent implements OnInit {
         this.error = mensajeError(e, 'No se pudo registrar la entrega.');
       }
     });
+  }
+
+  private lineasParaAviso(): { idArea: number; idProducto: number; area: string; producto: string }[] {
+    const salida: { idArea: number; idProducto: number; area: string; producto: string }[] = [];
+    for (const grupo of this.grupos) {
+      if (grupo.idArea === null) {
+        continue;
+      }
+      const area = this.areaDeGrupo(grupo)?.nombre ?? '';
+      for (const linea of grupo.lineas) {
+        if (linea.idProducto === null) {
+          continue;
+        }
+        salida.push({
+          idArea: grupo.idArea,
+          idProducto: Number(linea.idProducto),
+          area,
+          producto: this.productoDe(linea)?.nombre ?? ''
+        });
+      }
+    }
+    return salida;
+  }
+
+  private esReciente(fecha: string): boolean {
+    return Date.now() - new Date(fecha).getTime() < 24 * 60 * 60 * 1000;
+  }
+
+  private textoUltima(fecha: string): string {
+    const cuando = new Date(fecha);
+    const hora = cuando.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const mismoDia = cuando.toDateString() === new Date().toDateString();
+    return mismoDia ? `hoy a las ${hora}` : `el ${cuando.toLocaleDateString('es-PE')} a las ${hora}`;
   }
 
   private limpiarLinea(linea: LineaForm): void {
@@ -422,7 +522,8 @@ export class EntregaComponent implements OnInit {
       idLote: null,
       cantidad: 1,
       lotes: [],
-      cargandoLotes: false
+      cargandoLotes: false,
+      aviso: null
     };
   }
 

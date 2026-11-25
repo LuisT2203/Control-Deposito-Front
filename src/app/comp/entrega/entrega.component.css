@@ -56,6 +56,27 @@
   width: 100%;
 }
 
+.linea ng-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.alerta-repeticion {
+  border-left: 4px solid var(--ambar);
+  display: grid;
+  gap: 8px;
+}
+
+.alerta-repeticion h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.alerta-repeticion ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
 .grupo-cab {
   display: grid;
   gap: 10px;
@@ -76,6 +97,27 @@
   gap: 10px;
   padding-top: 10px;
   border-top: 1px dashed var(--linea);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "prod prod prod"
+    "lote cant quitar";
+}
+
+.fila-producto > label:nth-child(1) {
+  grid-area: prod;
+}
+
+.fila-producto > label:nth-child(2) {
+  grid-area: lote;
+}
+
+.fila-producto > label:nth-child(3) {
+  grid-area: cant;
+}
+
+.fila-producto > button {
+  grid-area: quitar;
+  align-self: end;
 }
 
 .fila-producto label {
@@ -165,12 +207,15 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .fila-producto {
-    grid-template-columns: 1.4fr 1.7fr 0.5fr auto;
-    align-items: end;
-  }
-
   .confirmacion ul {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 980px) {
+  .fila-producto {
+    grid-template-columns: 1.4fr 1.7fr 0.5fr auto;
+    grid-template-areas: "prod lote cant quitar";
+    align-items: end;
   }
 }

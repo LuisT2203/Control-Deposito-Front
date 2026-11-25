@@ -46,6 +46,8 @@ export interface Entrega {
   lineas?: LineaEntrega[];
   movimientos?: MovimientoEntrega[];
   creadoEn?: string;
+  /** La persona confirmó repetir una entrega de la misma área y producto en menos de 24 h. */
+  confirmarRepeticion?: boolean;
 }
 
 /** Una fila del historial: la cabecera con cuántas líneas y destinos tiene. */
