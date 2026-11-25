@@ -8,7 +8,7 @@ import { MovimientoEspecialService } from '../../service/movimiento-especial.ser
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
-import { primerVencimiento } from '../../utils/lotes';
+import { etiquetaLote as textoLote, primerVencimiento } from '../../utils/lotes';
 
 /**
  * Baja con motivo (ECUS-06). Descuenta stock y deja el motivo en el kárdex. Si
@@ -93,7 +93,8 @@ export class BajasComponent implements OnInit {
     this.productosService.lotes(id).subscribe({
       next: (lotes) => {
         this.lotes = lotes.filter(l => !l.vencido || this.form.motivo === 'VENCIMIENTO');
-        this.idVencePrimero = primerVencimiento(this.lotes);
+        // Con motivo vencido interesa el más viejo, no el que vence primero entre los sanos.
+        this.idVencePrimero = this.form.motivo === 'VENCIMIENTO' ? null : primerVencimiento(this.lotes);
         this.form.idLote = this.lotes.length ? this.lotes[0].idLote : null;
         this.cargandoLotes = false;
       },
@@ -120,15 +121,7 @@ export class BajasComponent implements OnInit {
     }
   }
 
-  etiquetaLote(lote: LoteDisponible): string {
-    const vence = lote.fechaVencimiento ? `vence ${this.fechaCorta(lote.fechaVencimiento)}` : 'sin venc.';
-    return `Lote ${lote.idLote} · ${vence} · ${lote.saldo}`;
-  }
-
-  private fechaCorta(iso: string): string {
-    const [anio, mes, dia] = iso.split('-');
-    return `${dia}/${mes}/${anio.slice(2)}`;
-  }
+  etiquetaLote = textoLote;
 
   guardar(): void {
     if (this.guardando) {

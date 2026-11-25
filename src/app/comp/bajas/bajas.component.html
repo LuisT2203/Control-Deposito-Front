@@ -26,7 +26,7 @@
           </option>
           @for (l of lotes; track l.idLote) {
             <option [ngValue]="l.idLote">
-              {{ etiquetaLote(l) }}{{ l.idLote === idVencePrimero ? ' · vence primero' : '' }}
+              {{ etiquetaLote(l, productoDe?.unidad) }}{{ l.idLote === idVencePrimero ? ' · vence primero' : '' }}
             </option>
           }
         </select>

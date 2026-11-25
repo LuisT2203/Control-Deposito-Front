@@ -33,6 +33,7 @@
           <span class="lote-chip">
             L{{ l.idLote }} · <strong>{{ l.cantidad | number:'1.0-2' }} {{ producto.unidad }}</strong>
             @if (l.fechaVencimiento) { · vence {{ l.fechaVencimiento }} }
+            @if (estadoLote(l)) { · <span class="vencido">{{ estadoLote(l) }}</span> }
           </span>
         }
       </div>

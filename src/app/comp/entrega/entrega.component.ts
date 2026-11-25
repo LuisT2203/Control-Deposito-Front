@@ -14,7 +14,7 @@ import { PersonaService } from '../../service/persona.service';
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
-import { primerVencimiento } from '../../utils/lotes';
+import { etiquetaLote as textoLote, primerVencimiento } from '../../utils/lotes';
 
 interface LineaForm {
   uid: number;
@@ -245,17 +245,7 @@ export class EntregaComponent implements OnInit {
     return area ? area.nombre : `Área ${indice + 1}`;
   }
 
-  etiquetaLote(lote: LoteDisponible): string {
-    const vence = lote.fechaVencimiento ? `vence ${this.fechaCorta(lote.fechaVencimiento)}` : 'sin venc.';
-    return lote.vencido
-      ? `Lote ${lote.idLote} · ${vence} · vencido`
-      : `Lote ${lote.idLote} · ${vence} · ${lote.saldo}`;
-  }
-
-  private fechaCorta(iso: string): string {
-    const [anio, mes, dia] = iso.split('-');
-    return `${dia}/${mes}/${anio.slice(2)}`;
-  }
+  etiquetaLote = textoLote;
 
   /** Cambiar el área del grupo limpia los productos que no van en ella. */
   areaCambio(grupo: GrupoForm): void {

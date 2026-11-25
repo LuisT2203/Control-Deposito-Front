@@ -3,9 +3,10 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MotivoBaja, Movimiento, TipoMovimiento } from '../../model/movimiento';
-import { Producto } from '../../model/producto';
+import { Producto, LoteResumen } from '../../model/producto';
 import { ProductoService } from '../../service/producto.service';
 import { mensajeError } from '../../utils/mensaje-error';
+import { diasVencido } from '../../utils/lotes';
 
 const TIPOS: Record<TipoMovimiento, string> = {
   INGRESO: 'Ingreso',
@@ -70,6 +71,12 @@ export class KardexComponent implements OnInit {
 
   etiquetaMotivo(motivo?: MotivoBaja | null): string {
     return motivo ? MOTIVOS[motivo] ?? motivo : '';
+  }
+
+  /** Estado del lote para el chip; vacío si todavía no venció. */
+  estadoLote(lote: LoteResumen): string {
+    const dias = diasVencido(lote.fechaVencimiento);
+    return dias > 0 ? `VENCIDO hace ${dias} ${dias === 1 ? 'día' : 'días'}` : '';
   }
 
   fechaCorta(fecha: string): string {

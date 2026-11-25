@@ -9,6 +9,7 @@ import { MovimientoEspecialService } from '../../service/movimiento-especial.ser
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
+import { etiquetaLote as textoLote } from '../../utils/lotes';
 
 type TipoAjuste = 'AJUSTE_MAS' | 'AJUSTE_MENOS';
 
@@ -84,11 +85,7 @@ export class AjustesComponent implements OnInit {
     });
   }
 
-  etiquetaLote(lote: LoteDisponible): string {
-    const vence = lote.fechaVencimiento ? `vence ${lote.fechaVencimiento}` : 'sin vencimiento';
-    const unidad = this.productoDe?.unidad ?? '';
-    return `Lote ${lote.idLote} · ${vence} · ${lote.saldo} ${unidad}`;
-  }
+  etiquetaLote = (lote: LoteDisponible): string => textoLote(lote, this.productoDe?.unidad);
 
   guardar(): void {
     if (this.guardando) {
