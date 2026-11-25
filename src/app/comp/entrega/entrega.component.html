@@ -75,70 +75,99 @@
         }
       }
 
-      <div class="lineas">
-        @for (linea of lineas; track $index) {
+      <div class="resumen-entrega">
+        <span>Recibe <strong>{{ receptor || '—' }}</strong></span>
+        <span>{{ cantidadLineas }} {{ cantidadLineas === 1 ? 'línea' : 'líneas' }}</span>
+        @if (!esPersonal) {
+          <span>{{ cantidadAreas }} {{ cantidadAreas === 1 ? 'área' : 'áreas' }}</span>
+          @if (lineasSinArea) {
+            <span class="chip-aviso">{{ lineasSinArea }} sin área</span>
+          }
+        }
+      </div>
+
+      <div class="grupos">
+        @for (grupo of grupos; track $index) {
           <fieldset class="linea">
-            <legend>{{ etiquetaLinea(linea, $index) }}</legend>
+            <legend>{{ etiquetaGrupo(grupo, $index) }}</legend>
 
             @if (!esPersonal) {
-              <label>Área
-                <select [(ngModel)]="linea.idArea" [name]="'area' + $index"
-                        (ngModelChange)="areaCambio(linea)">
-                  <option [ngValue]="null">Elegir área</option>
-                  @for (a of areasDisponibles; track a.idArea) {
-                    <option [ngValue]="a.idArea">{{ a.nombre }}</option>
-                  }
-                </select>
-              </label>
-            }
-
-            <label>Producto
-              <ng-select [items]="productosDisponibles(linea)" bindValue="idProducto" bindLabel="nombre"
-                         [(ngModel)]="linea.idProducto" [name]="'producto' + $index"
-                         (ngModelChange)="productoCambio(linea)"
-                         placeholder="Elegir producto" [clearable]="false"></ng-select>
-            </label>
-
-            <label>Lote
-              <select [(ngModel)]="linea.idLote" [name]="'lote' + $index">
-                <option [ngValue]="null">
-                  {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Automático (vence primero)' }}
-                </option>
-                @for (l of linea.lotes; track l.idLote) {
-                  <option [ngValue]="l.idLote" [disabled]="l.vencido">
-                    {{ etiquetaLote(l) }}{{ l.idLote === loteSugerido(linea)?.idLote ? ' (vence primero)' : '' }}
-                  </option>
+              <div class="grupo-cab">
+                <label>Área de destino
+                  <select [(ngModel)]="grupo.idArea" [name]="'area' + $index"
+                          (ngModelChange)="areaCambio(grupo)">
+                    <option [ngValue]="null">Elegir área</option>
+                    @for (a of areasDisponibles; track a.idArea) {
+                      <option [ngValue]="a.idArea">{{ a.nombre }}</option>
+                    }
+                  </select>
+                </label>
+                @if (grupos.length > 1) {
+                  <button class="secundario quitar-grupo" type="button" (click)="quitarGrupo(grupo)">
+                    Quitar área
+                  </button>
                 }
-              </select>
-            </label>
-
-            <label>Cantidad
-              <input [(ngModel)]="linea.cantidad" [name]="'cantidad' + $index"
-                     type="number" min="0.01" step="1" inputmode="decimal"
-                     [disabled]="limitaUna(linea)">
-            </label>
-
-            <button class="secundario quitar" type="button" (click)="quitarLinea($index)"
-                    [attr.aria-label]="'Quitar ' + etiquetaLinea(linea, $index)">
-              Quitar
-            </button>
-
-            @if (limitaUna(linea)) {
-              <p class="nota-linea">
-                A un área se entrega una unidad por vez de este producto.
-              </p>
+              </div>
             }
-            @if (!linea.cargandoLotes && linea.idProducto && linea.lotes.length === 0) {
-              <p class="nota-linea alerta">Este producto no tiene saldo en ningún lote.</p>
+
+            @for (linea of grupo.lineas; track linea.uid) {
+              <div class="fila-producto">
+                <label>Producto
+                  <ng-select [items]="productosDisponibles(grupo)" bindValue="idProducto" bindLabel="nombre"
+                             [(ngModel)]="linea.idProducto" [name]="'producto' + linea.uid"
+                             (ngModelChange)="productoCambio(grupo, linea)"
+                             placeholder="Elegir producto" [clearable]="false"></ng-select>
+                </label>
+
+                <label>Lote
+                  <select [(ngModel)]="linea.idLote" [name]="'lote' + linea.uid">
+                    <option [ngValue]="null">
+                      {{ linea.cargandoLotes ? 'Cargando lotes…' : 'Automático (vence primero)' }}
+                    </option>
+                    @for (l of linea.lotes; track l.idLote) {
+                      <option [ngValue]="l.idLote" [disabled]="l.vencido">
+                        {{ etiquetaLote(l) }}{{ l.idLote === loteSugerido(linea)?.idLote ? ' (vence primero)' : '' }}
+                      </option>
+                    }
+                  </select>
+                </label>
+
+                <label>Cantidad
+                  <input [(ngModel)]="linea.cantidad" [name]="'cantidad' + linea.uid"
+                         type="number" min="0.01" step="1" inputmode="decimal"
+                         [disabled]="limitaUna(grupo, linea)">
+                </label>
+
+                <button class="secundario quitar" type="button" (click)="quitarLinea(grupo, $index)"
+                        [attr.aria-label]="'Quitar producto'">
+                  Quitar
+                </button>
+              </div>
+
+              @if (limitaUna(grupo, linea)) {
+                <p class="nota-linea">
+                  A un área se entrega una unidad por vez de este producto.
+                </p>
+              }
+              @if (!linea.cargandoLotes && linea.idProducto && linea.lotes.length === 0) {
+                <p class="nota-linea alerta">Este producto no tiene saldo en ningún lote.</p>
+              }
             }
+
+            <div class="acciones-grupo">
+              <button class="secundario" type="button" (click)="agregarLinea(grupo)"
+                      [disabled]="!puedeAgregar">Agregar producto</button>
+            </div>
           </fieldset>
         }
       </div>
 
       <div class="acciones">
-        <button class="secundario" type="button" (click)="agregarLinea()"
-                [disabled]="!puedeAgregar">Agregar línea</button>
-        <span class="meta">{{ lineas.length }} de 20 líneas</span>
+        @if (!esPersonal) {
+          <button class="secundario" type="button" (click)="agregarGrupo()"
+                  [disabled]="!puedeAgregarGrupo">Agregar área</button>
+        }
+        <span class="meta">{{ cantidadLineas }} de 20 líneas</span>
         <span class="total-linea">Total: <strong>{{ total | number:'1.2-2' }}</strong></span>
       </div>
 

@@ -15,12 +15,18 @@ import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
 
 interface LineaForm {
-  idArea: number | null;
+  uid: number;
   idProducto: number | null;
   idLote: number | null;
   cantidad: number | null;
   lotes: LoteDisponible[];
   cargandoLotes: boolean;
+}
+
+/** El área se elige una vez y adentro van sus productos, como en el prototipo. */
+interface GrupoForm {
+  idArea: number | null;
+  lineas: LineaForm[];
 }
 
 @Component({
@@ -39,7 +45,8 @@ export class EntregaComponent implements OnInit {
   /** Listas estables por área: el selector no debe recibir un array nuevo en cada ciclo. */
   private porArea = new Map<number, Producto[]>();
   private sinArea: Producto[] = [];
-  lineas: LineaForm[] = [this.lineaVacia()];
+  private siguienteUid = 1;
+  grupos: GrupoForm[] = [this.grupoVacio()];
   /** Quien recibe se elige del catálogo, no se escribe (D43). */
   idPersona: number | null = null;
   /** Salida para el caso raro: entregar en un área que no es de esa persona. */
@@ -63,6 +70,38 @@ export class EntregaComponent implements OnInit {
 
   get esPersonal(): boolean {
     return this.modo === 'PERSONAL';
+  }
+
+  get receptor(): string {
+    return this.personas.find(p => p.idPersona === this.idPersona)?.nombre ?? '';
+  }
+
+  /** Todas las líneas, sin importar el grupo: lo que se manda al servidor. */
+  get lineas(): LineaForm[] {
+    return this.grupos.flatMap(grupo => grupo.lineas);
+  }
+
+  get cantidadLineas(): number {
+    return this.lineas.length;
+  }
+
+  get cantidadAreas(): number {
+    return new Set(this.grupos.map(grupo => grupo.idArea).filter(id => id !== null)).size;
+  }
+
+  get lineasSinArea(): number {
+    if (this.esPersonal) {
+      return 0;
+    }
+    return this.grupos.filter(grupo => grupo.idArea === null).length;
+  }
+
+  get puedeAgregar(): boolean {
+    return this.lineas.length < 20;
+  }
+
+  get puedeAgregarGrupo(): boolean {
+    return !this.esPersonal && this.puedeAgregar;
   }
 
   /** Costo de la salida mientras se carga: cantidad por costo del lote elegido (RN13). */
@@ -97,7 +136,7 @@ export class EntregaComponent implements OnInit {
     return !this.esPersonal && this.idPersona !== null && this.areasPropias.length === 0;
   }
 
-  /** Al cambiar la persona, las líneas que apuntaban a áreas ajenas se vacían. */
+  /** Al cambiar la persona, los grupos que apuntaban a áreas ajenas se vacían. */
   personaCambio(): void {
     this.verTodasAreas = false;
     this.revalidarAreas();
@@ -109,13 +148,10 @@ export class EntregaComponent implements OnInit {
 
   private revalidarAreas(): void {
     const validas = new Set(this.areasDisponibles.map(a => a.idArea));
-    for (const linea of this.lineas) {
-      if (linea.idArea !== null && !validas.has(linea.idArea)) {
-        linea.idArea = null;
-        linea.idProducto = null;
-        linea.idLote = null;
-        linea.lotes = [];
-        linea.cantidad = null;
+    for (const grupo of this.grupos) {
+      if (grupo.idArea !== null && !validas.has(grupo.idArea)) {
+        grupo.idArea = null;
+        grupo.lineas = [this.lineaVacia()];
       }
     }
   }
@@ -152,23 +188,19 @@ export class EntregaComponent implements OnInit {
     });
   }
 
-  get puedeAgregar(): boolean {
-    return this.lineas.length < 20;
-  }
-
-  areaDe(linea: LineaForm): Area | undefined {
-    return this.areas.find(a => a.idArea === linea.idArea);
+  areaDeGrupo(grupo: GrupoForm): Area | undefined {
+    return this.areas.find(a => a.idArea === grupo.idArea);
   }
 
   productoDe(linea: LineaForm): Producto | undefined {
     return this.productos.find(p => p.idProducto === linea.idProducto);
   }
 
-  productosDisponibles(linea: LineaForm): Producto[] {
+  productosDisponibles(grupo: GrupoForm): Producto[] {
     if (this.esPersonal) {
       return this.sinArea;
     }
-    const idArea = this.areaDe(linea)?.idArea;
+    const idArea = this.areaDeGrupo(grupo)?.idArea;
     return idArea ? (this.porArea.get(idArea) ?? []) : this.productos;
   }
 
@@ -191,24 +223,17 @@ export class EntregaComponent implements OnInit {
   }
 
   /** Con área y producto marcado, la cantidad es siempre 1 (RN10). */
-  limitaUna(linea: LineaForm): boolean {
+  limitaUna(grupo: GrupoForm, linea: LineaForm): boolean {
     const producto = this.productoDe(linea);
-    return producto?.unaPorArea === true && linea.idArea !== null;
+    return producto?.unaPorArea === true && grupo.idArea !== null;
   }
 
-  etiquetaLinea(linea: LineaForm, indice: number): string {
-    const area = this.areaDe(linea);
-    const producto = this.productoDe(linea);
-    if (producto && area) {
-      return `${producto.nombre} → ${area.nombre}`;
+  etiquetaGrupo(grupo: GrupoForm, indice: number): string {
+    if (this.esPersonal) {
+      return 'Productos para la persona';
     }
-    if (producto) {
-      return producto.nombre;
-    }
-    if (area) {
-      return area.nombre;
-    }
-    return `Línea ${indice + 1}`;
+    const area = this.areaDeGrupo(grupo);
+    return area ? area.nombre : `Área ${indice + 1}`;
   }
 
   etiquetaLote(lote: LoteDisponible): string {
@@ -219,20 +244,19 @@ export class EntregaComponent implements OnInit {
       : `Lote ${lote.idLote} · ${vence} · ${saldo}`;
   }
 
-  areaCambio(linea: LineaForm): void {
-    const disponibles = this.productosDisponibles(linea);
-    if (linea.idProducto && !disponibles.some(p => p.idProducto === linea.idProducto)) {
-      linea.idProducto = null;
-      linea.idLote = null;
-      linea.lotes = [];
-      linea.cantidad = null;
-    }
-    if (this.limitaUna(linea)) {
-      linea.cantidad = 1;
+  /** Cambiar el área del grupo limpia los productos que no van en ella. */
+  areaCambio(grupo: GrupoForm): void {
+    const disponibles = this.productosDisponibles(grupo);
+    for (const linea of grupo.lineas) {
+      if (linea.idProducto && !disponibles.some(p => p.idProducto === linea.idProducto)) {
+        this.limpiarLinea(linea);
+      } else if (this.limitaUna(grupo, linea)) {
+        linea.cantidad = 1;
+      }
     }
   }
 
-  productoCambio(linea: LineaForm): void {
+  productoCambio(grupo: GrupoForm, linea: LineaForm): void {
     linea.idLote = null;
     linea.lotes = [];
     const producto = this.productoDe(linea);
@@ -240,7 +264,7 @@ export class EntregaComponent implements OnInit {
     if (!idProducto) {
       return;
     }
-    if (this.limitaUna(linea)) {
+    if (this.limitaUna(grupo, linea)) {
       linea.cantidad = 1;
     }
     const cacheado = this.cacheLotes.get(idProducto);
@@ -268,18 +292,32 @@ export class EntregaComponent implements OnInit {
     return linea.lotes.find(l => l.idLote === linea.idLote);
   }
 
-  agregarLinea(): void {
-    if (this.puedeAgregar) {
-      this.lineas = [...this.lineas, this.lineaVacia()];
+  agregarGrupo(): void {
+    if (this.puedeAgregarGrupo) {
+      this.grupos = [...this.grupos, this.grupoVacio()];
     }
   }
 
-  quitarLinea(indice: number): void {
-    if (this.lineas.length === 1) {
-      this.lineas = [this.lineaVacia()];
-      return;
+  quitarGrupo(grupo: GrupoForm): void {
+    const restantes = this.grupos.filter(g => g !== grupo);
+    this.grupos = restantes.length ? restantes : [this.grupoVacio()];
+  }
+
+  agregarLinea(grupo: GrupoForm): void {
+    if (this.puedeAgregar) {
+      grupo.lineas = [...grupo.lineas, this.lineaVacia()];
     }
-    this.lineas = this.lineas.filter((_, i) => i !== indice);
+  }
+
+  quitarLinea(grupo: GrupoForm, indice: number): void {
+    grupo.lineas = grupo.lineas.filter((_, i) => i !== indice);
+    if (!grupo.lineas.length) {
+      if (this.grupos.length === 1) {
+        grupo.lineas = [this.lineaVacia()];
+      } else {
+        this.quitarGrupo(grupo);
+      }
+    }
   }
 
   guardar(): void {
@@ -294,48 +332,52 @@ export class EntregaComponent implements OnInit {
 
     const lineas: LineaEntrega[] = [];
     const destinos = new Set<string>();
-    for (const [indice, linea] of this.lineas.entries()) {
-      if (!linea.idProducto) {
-        this.error = `Elegí el producto en la línea ${indice + 1}.`;
+    let numero = 0;
+    for (const [indiceGrupo, grupo] of this.grupos.entries()) {
+      if (!this.esPersonal && grupo.idArea === null) {
+        this.error = `Elegí el área del grupo ${indiceGrupo + 1}.`;
         return;
       }
-      const producto = this.productoDe(linea);
-      const cantidad = Number(linea.cantidad);
-      if (!this.esPersonal && linea.idArea === null) {
-        this.error = `Elegí el área de destino en la línea ${indice + 1}.`;
-        return;
-      }
-      if (linea.lotes.length === 0) {
-        this.error = `${producto?.nombre ?? 'Ese producto'} no tiene saldo en ningún lote.`;
-        return;
-      }
-      if (!cantidad || cantidad <= 0) {
-        this.error = `La cantidad de ${producto?.nombre ?? 'la línea'} debe ser mayor que cero.`;
-        return;
-      }
-      if (this.limitaUna(linea) && cantidad !== 1) {
-        this.error = `A un área se entrega una unidad por vez de ${producto?.nombre}.`;
-        return;
-      }
-      if (linea.idArea !== null) {
-        const clave = `${linea.idArea}:${linea.idProducto}`;
-        if (destinos.has(clave)) {
-          this.error = `Ya hay una línea de ${producto?.nombre} para ${this.areaDe(linea)?.nombre}.`;
+      for (const linea of grupo.lineas) {
+        numero++;
+        if (!linea.idProducto) {
+          this.error = `Elegí el producto en la línea ${numero}.`;
           return;
         }
-        destinos.add(clave);
+        const producto = this.productoDe(linea);
+        const cantidad = Number(linea.cantidad);
+        if (linea.lotes.length === 0) {
+          this.error = `${producto?.nombre ?? 'Ese producto'} no tiene saldo en ningún lote.`;
+          return;
+        }
+        if (!cantidad || cantidad <= 0) {
+          this.error = `La cantidad de ${producto?.nombre ?? 'la línea'} debe ser mayor que cero.`;
+          return;
+        }
+        if (this.limitaUna(grupo, linea) && cantidad !== 1) {
+          this.error = `A un área se entrega una unidad por vez de ${producto?.nombre}.`;
+          return;
+        }
+        if (grupo.idArea !== null) {
+          const clave = `${grupo.idArea}:${linea.idProducto}`;
+          if (destinos.has(clave)) {
+            this.error = `Ya hay una línea de ${producto?.nombre} para ${this.areaDeGrupo(grupo)?.nombre}.`;
+            return;
+          }
+          destinos.add(clave);
+        }
+        const lote = this.loteDe(linea);
+        if (lote && lote.saldo < cantidad) {
+          this.error = `El lote ${lote.idLote} de ${producto?.nombre} tiene ${lote.saldo} disponible.`;
+          return;
+        }
+        lineas.push({
+          idProducto: Number(linea.idProducto),
+          idArea: this.esPersonal ? null : grupo.idArea,
+          idLote: linea.idLote,
+          cantidad
+        });
       }
-      const lote = this.loteDe(linea);
-      if (lote && lote.saldo < cantidad) {
-        this.error = `El lote ${lote.idLote} de ${producto?.nombre} tiene ${lote.saldo} disponible.`;
-        return;
-      }
-      lineas.push({
-        idProducto: Number(linea.idProducto),
-        idArea: this.esPersonal ? null : linea.idArea,
-        idLote: linea.idLote,
-        cantidad
-      });
     }
 
     this.guardando = true;
@@ -350,7 +392,7 @@ export class EntregaComponent implements OnInit {
         this.ultimo = guardada;
         this.idPersona = null;
         this.observacion = '';
-        this.lineas = [this.lineaVacia()];
+        this.grupos = [this.grupoVacio()];
         this.toast.mostrar('Entrega registrada');
       },
       error: (e) => {
@@ -358,6 +400,13 @@ export class EntregaComponent implements OnInit {
         this.error = mensajeError(e, 'No se pudo registrar la entrega.');
       }
     });
+  }
+
+  private limpiarLinea(linea: LineaForm): void {
+    linea.idProducto = null;
+    linea.idLote = null;
+    linea.cantidad = null;
+    linea.lotes = [];
   }
 
   private sugerirLote(linea: LineaForm): void {
@@ -368,12 +417,16 @@ export class EntregaComponent implements OnInit {
 
   private lineaVacia(): LineaForm {
     return {
-      idArea: null,
+      uid: this.siguienteUid++,
       idProducto: null,
       idLote: null,
-      cantidad: null,
+      cantidad: 1,
       lotes: [],
       cargandoLotes: false
     };
+  }
+
+  private grupoVacio(): GrupoForm {
+    return { idArea: null, lineas: [this.lineaVacia()] };
   }
 }

@@ -10,14 +10,35 @@
   gap: 12px;
 }
 
-.lineas {
+.resumen-entrega {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  background: #fbfaf6;
+  color: var(--suave);
+  font-size: 0.92rem;
+}
+
+.resumen-entrega strong {
+  color: var(--texto, #222);
+}
+
+.chip-aviso {
+  color: var(--ambar);
+  font-weight: 700;
+}
+
+.grupos {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .linea {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 12px 14px 16px;
   border: 1px solid var(--linea);
@@ -35,9 +56,42 @@
   width: 100%;
 }
 
+.grupo-cab {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+}
+
+.grupo-cab label {
+  display: grid;
+  gap: 6px;
+}
+
+.quitar-grupo {
+  justify-self: start;
+}
+
+.fila-producto {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--linea);
+}
+
+.fila-producto label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acciones-grupo {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .quitar {
   justify-self: start;
-  min-height: 42px;
+  min-height: 44px;
 }
 
 .nota-linea {
@@ -107,13 +161,13 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .linea {
-    grid-template-columns: 1.2fr 1.5fr 1.5fr 0.6fr auto;
-    align-items: end;
+  .grupo-cab {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .linea .nota-linea {
-    grid-column: 1 / -1;
+  .fila-producto {
+    grid-template-columns: 1.4fr 1.7fr 0.5fr auto;
+    align-items: end;
   }
 
   .confirmacion ul {
