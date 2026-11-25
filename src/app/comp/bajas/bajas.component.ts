@@ -8,6 +8,7 @@ import { MovimientoEspecialService } from '../../service/movimiento-especial.ser
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
+import { primerVencimiento } from '../../utils/lotes';
 
 /**
  * Baja con motivo (ECUS-06). Descuenta stock y deja el motivo en el kárdex. Si
@@ -25,6 +26,7 @@ export class BajasComponent implements OnInit {
 
   productos: Producto[] = [];
   lotes: LoteDisponible[] = [];
+  idVencePrimero: number | null = null;
   cargandoLotes = false;
   guardando = false;
   error = '';
@@ -68,6 +70,7 @@ export class BajasComponent implements OnInit {
   productoCambio(): void {
     this.form.idLote = null;
     this.lotes = [];
+    this.idVencePrimero = null;
     const id = this.form.idProducto;
     if (!id) {
       return;
@@ -76,6 +79,8 @@ export class BajasComponent implements OnInit {
     this.productosService.lotes(id).subscribe({
       next: (lotes) => {
         this.lotes = lotes.filter(l => !l.vencido || this.form.motivo === 'VENCIMIENTO');
+        this.idVencePrimero = primerVencimiento(this.lotes);
+        this.form.idLote = this.lotes.length ? this.lotes[0].idLote : null;
         this.cargandoLotes = false;
       },
       error: (e) => {
@@ -85,9 +90,21 @@ export class BajasComponent implements OnInit {
     });
   }
 
+  /** Cambiar el motivo cambia qué lotes se pueden dar de baja (vencidos o no). */
+  motivoCambio(): void {
+    if (this.form.idProducto) {
+      this.productoCambio();
+    }
+  }
+
   etiquetaLote(lote: LoteDisponible): string {
-    const vence = lote.fechaVencimiento ? `vence ${lote.fechaVencimiento}` : 'sin vencimiento';
-    return `Lote ${lote.idLote} · ${vence} · quedan ${lote.saldo}`;
+    const vence = lote.fechaVencimiento ? `vence ${this.fechaCorta(lote.fechaVencimiento)}` : 'sin venc.';
+    return `Lote ${lote.idLote} · ${vence} · ${lote.saldo}`;
+  }
+
+  private fechaCorta(iso: string): string {
+    const [anio, mes, dia] = iso.split('-');
+    return `${dia}/${mes}/${anio.slice(2)}`;
   }
 
   guardar(): void {

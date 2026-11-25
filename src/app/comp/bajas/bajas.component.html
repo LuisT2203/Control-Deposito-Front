@@ -21,11 +21,13 @@
     <div class="fila">
       <label>Lote
         <select [(ngModel)]="form.idLote" name="idLote">
-          <option [ngValue]="null">
-            {{ cargandoLotes ? 'Cargando lotes…' : 'Automático (vence primero)' }}
+          <option [ngValue]="null" disabled>
+            {{ cargandoLotes ? 'Cargando lotes…' : 'Elegir lote' }}
           </option>
           @for (l of lotes; track l.idLote) {
-            <option [ngValue]="l.idLote">{{ etiquetaLote(l) }}</option>
+            <option [ngValue]="l.idLote">
+              {{ etiquetaLote(l) }}{{ l.idLote === idVencePrimero ? ' · vence primero' : '' }}
+            </option>
           }
         </select>
       </label>
@@ -37,7 +39,7 @@
     </div>
 
     <label>Motivo
-      <select [(ngModel)]="form.motivo" name="motivo">
+      <select [(ngModel)]="form.motivo" name="motivo" (ngModelChange)="motivoCambio()">
         @for (m of motivos; track m.valor) {
           <option [value]="m.valor">{{ m.etiqueta }}</option>
         }

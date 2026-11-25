@@ -14,6 +14,7 @@ import { PersonaService } from '../../service/persona.service';
 import { ProductoService } from '../../service/producto.service';
 import { ToastService } from '../../service/toast.service';
 import { mensajeError } from '../../utils/mensaje-error';
+import { primerVencimiento } from '../../utils/lotes';
 
 interface LineaForm {
   uid: number;
@@ -22,6 +23,8 @@ interface LineaForm {
   cantidad: number | null;
   lotes: LoteDisponible[];
   cargandoLotes: boolean;
+  /** Lote que vence primero entre los disponibles, para marcarlo en la lista. */
+  idVencePrimero: number | null;
   /** Aviso inmediato de la propia línea (por ejemplo, producto repetido). */
   aviso: string | null;
 }
@@ -286,6 +289,7 @@ export class EntregaComponent implements OnInit {
     }
     linea.idLote = null;
     linea.lotes = [];
+    linea.idVencePrimero = null;
     const producto = this.productoDe(linea);
     const idProd = producto?.idProducto;
     if (!idProd) {
@@ -297,6 +301,7 @@ export class EntregaComponent implements OnInit {
     const cacheado = this.cacheLotes.get(idProd);
     if (cacheado) {
       linea.lotes = cacheado;
+      linea.idVencePrimero = primerVencimiento(cacheado);
       this.sugerirLote(linea);
       return;
     }
@@ -306,6 +311,7 @@ export class EntregaComponent implements OnInit {
         linea.cargandoLotes = false;
         this.cacheLotes.set(idProd, lotes);
         linea.lotes = lotes;
+        linea.idVencePrimero = primerVencimiento(lotes);
         this.sugerirLote(linea);
       },
       error: (e) => {
@@ -507,6 +513,7 @@ export class EntregaComponent implements OnInit {
     linea.idLote = null;
     linea.cantidad = null;
     linea.lotes = [];
+    linea.idVencePrimero = null;
   }
 
   private sugerirLote(linea: LineaForm): void {
@@ -523,6 +530,7 @@ export class EntregaComponent implements OnInit {
       cantidad: 1,
       lotes: [],
       cargandoLotes: false,
+      idVencePrimero: null,
       aviso: null
     };
   }
