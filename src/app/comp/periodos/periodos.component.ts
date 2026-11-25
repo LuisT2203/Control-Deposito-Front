@@ -63,9 +63,25 @@ export class PeriodosComponent implements OnInit {
   }
 
   get productosDelArea(): Producto[] {
-    const area = this.areas.find(a => a.idArea === this.idArea);
-    const habilitados = new Set(area?.idsProductos ?? []);
-    return this.productos.filter(p => habilitados.has(p.idProducto!));
+    return this.idArea ? (this.porArea.get(this.idArea) ?? []) : [];
+  }
+
+  /** Lista estable por área para el selector; no se recalcula en cada ciclo. */
+  private porArea = new Map<number, Producto[]>();
+
+  private construirPorArea(): void {
+    if (!this.areas.length || !this.productos.length) {
+      return;
+    }
+    this.porArea.clear();
+    for (const area of this.areas) {
+      const idArea = area.idArea;
+      if (idArea == null) {
+        continue;
+      }
+      const habilitados = new Set(area.idsProductos ?? []);
+      this.porArea.set(idArea, this.productos.filter(p => habilitados.has(p.idProducto!)));
+    }
   }
 
   get grupos(): GrupoPeriodo[] {
@@ -101,13 +117,17 @@ export class PeriodosComponent implements OnInit {
     this.areaService.listar().subscribe({
       next: (areas) => {
         this.areas = areas;
+        this.construirPorArea();
         this.idArea = areas.length ? areas[0].idArea ?? null : null;
         this.cargar();
       },
       error: (e) => this.error = mensajeError(e, 'No se pudieron cargar las áreas.')
     });
     this.productoService.listar().subscribe({
-      next: (productos) => this.productos = productos,
+      next: (productos) => {
+        this.productos = productos;
+        this.construirPorArea();
+      },
       error: () => undefined
     });
   }

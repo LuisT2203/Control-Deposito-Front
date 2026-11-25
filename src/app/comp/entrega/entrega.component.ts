@@ -36,6 +36,9 @@ export class EntregaComponent implements OnInit {
   areas: Area[] = [];
   productos: Producto[] = [];
   personas: Persona[] = [];
+  /** Listas estables por área: el selector no debe recibir un array nuevo en cada ciclo. */
+  private porArea = new Map<number, Producto[]>();
+  private sinArea: Producto[] = [];
   lineas: LineaForm[] = [this.lineaVacia()];
   /** Quien recibe se elige del catálogo, no se escribe (D43). */
   idPersona: number | null = null;
@@ -133,6 +136,7 @@ export class EntregaComponent implements OnInit {
         this.productosService.listar(false).subscribe({
           next: (productos) => {
             this.productos = productos.filter(p => p.activo);
+            this.construirListas();
             this.cargando = false;
           },
           error: (e) => {
@@ -162,13 +166,28 @@ export class EntregaComponent implements OnInit {
 
   productosDisponibles(linea: LineaForm): Producto[] {
     if (this.esPersonal) {
-      return this.productos.filter(p => !p.unaPorArea);
+      return this.sinArea;
     }
-    const area = this.areaDe(linea);
-    if (!area) {
-      return this.productos;
+    const idArea = this.areaDe(linea)?.idArea;
+    return idArea ? (this.porArea.get(idArea) ?? []) : this.productos;
+  }
+
+  /**
+   * Arma una sola vez la lista de productos por área. Devolver un array nuevo
+   * en cada detección de cambios hacía que ng-select perdiera el clic: el
+   * elemento se reemplazaba entre mousedown y click (solo andaba con Enter).
+   */
+  private construirListas(): void {
+    this.sinArea = this.productos.filter(p => !p.unaPorArea);
+    this.porArea.clear();
+    for (const area of this.areas) {
+      const idArea = area.idArea;
+      if (idArea == null) {
+        continue;
+      }
+      this.porArea.set(idArea,
+        this.productos.filter(p => area.idsProductos?.includes(Number(p.idProducto))));
     }
-    return this.productos.filter(p => area.idsProductos.includes(Number(p.idProducto)));
   }
 
   /** Con área y producto marcado, la cantidad es siempre 1 (RN10). */

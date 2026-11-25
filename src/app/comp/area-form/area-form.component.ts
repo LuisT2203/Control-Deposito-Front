@@ -64,7 +64,14 @@ export class AreaFormComponent implements OnInit {
   }
 
   get productosDisponibles(): Producto[] {
-    return this.productos.filter(producto => producto.activo
+    return this.disponibles;
+  }
+
+  /** Lista estable para el multi-select: no se recalcula en cada ciclo. */
+  private disponibles: Producto[] = [];
+
+  private construirDisponibles(): void {
+    this.disponibles = this.productos.filter(producto => producto.activo
       || this.form.idsProductos.includes(producto.idProducto!));
   }
 
@@ -93,6 +100,7 @@ export class AreaFormComponent implements OnInit {
         } else {
           this.form.idPersona = personas.find(persona => persona.activo)?.idPersona ?? 0;
         }
+        this.construirDisponibles();
       },
       error: (e) => {
         this.cargando = false;
