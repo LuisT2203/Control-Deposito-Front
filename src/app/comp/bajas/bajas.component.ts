@@ -25,6 +25,8 @@ import { primerVencimiento } from '../../utils/lotes';
 export class BajasComponent implements OnInit {
 
   productos: Producto[] = [];
+  /** Los marcados para descontar al terminar el envase (RN18). */
+  productosTerminados: Producto[] = [];
   lotes: LoteDisponible[] = [];
   idVencePrimero: number | null = null;
   cargandoLotes = false;
@@ -34,7 +36,7 @@ export class BajasComponent implements OnInit {
   motivos = [
     { valor: 'VENCIMIENTO', etiqueta: 'Vencido' },
     { valor: 'DANO', etiqueta: 'Roto o dañado' },
-    { valor: 'COSTAL_TERMINADO', etiqueta: 'Costal terminado' },
+    { valor: 'PRODUCTO_TERMINADO', etiqueta: 'Producto terminado' },
     { valor: 'OTRO', etiqueta: 'Otro' }
   ];
 
@@ -54,7 +56,10 @@ export class BajasComponent implements OnInit {
 
   ngOnInit(): void {
     this.productosService.listar(false).subscribe({
-      next: (lista) => this.productos = lista.filter(p => p.activo),
+      next: (lista) => {
+        this.productos = lista.filter(p => p.activo);
+        this.productosTerminados = this.productos.filter(p => p.descuentaAlTerminar);
+      },
       error: (e) => this.error = mensajeError(e, 'No se pudieron cargar los productos.')
     });
   }
@@ -63,8 +68,17 @@ export class BajasComponent implements OnInit {
     return this.productos.find(p => p.idProducto === this.form.idProducto);
   }
 
-  get esCostal(): boolean {
-    return this.form.motivo === 'COSTAL_TERMINADO';
+  get esProductoTerminado(): boolean {
+    return this.form.motivo === 'PRODUCTO_TERMINADO';
+  }
+
+  /**
+   * Con producto terminado solo se ofrecen los productos marcados. Las dos listas
+   * se calculan una vez: ng-select pierde el clic si recibe un array nuevo en cada
+   * ciclo.
+   */
+  get listaProductos(): Producto[] {
+    return this.esProductoTerminado ? this.productosTerminados : this.productos;
   }
 
   productoCambio(): void {
@@ -92,6 +106,15 @@ export class BajasComponent implements OnInit {
 
   /** Cambiar el motivo cambia qué lotes se pueden dar de baja (vencidos o no). */
   motivoCambio(): void {
+    if (this.esProductoTerminado) {
+      this.form.cantidad = 1;
+      if (this.form.idProducto && !this.productoDe?.descuentaAlTerminar) {
+        this.form.idProducto = null;
+        this.form.idLote = null;
+        this.lotes = [];
+        this.idVencePrimero = null;
+      }
+    }
     if (this.form.idProducto) {
       this.productoCambio();
     }
@@ -120,7 +143,7 @@ export class BajasComponent implements OnInit {
       this.error = 'El motivo de la baja es obligatorio.';
       return;
     }
-    const cantidad = Number(this.form.cantidad);
+    const cantidad = this.esProductoTerminado ? 1 : Number(this.form.cantidad);
     if (!cantidad || cantidad <= 0) {
       this.error = 'La cantidad debe ser mayor que cero.';
       return;

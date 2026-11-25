@@ -41,6 +41,10 @@
         <input [(ngModel)]="form.unaPorArea" name="unaPorArea" type="checkbox">
         Se entrega de a una unidad por área
       </label>
+      <label class="casilla">
+        <input [(ngModel)]="form.descuentaAlTerminar" name="descuentaAlTerminar" type="checkbox">
+        Se descuenta al terminar el envase
+      </label>
       @if (error) {
         <p class="error">{{ error }}</p>
       }
@@ -83,6 +87,7 @@
               {{ etiquetaUnidad(p.unidad) }} · mínimo {{ p.stockMinimo | number:'1.0-2' }}
               @if (p.controlaVencimiento) { · controla vencimiento }
               @if (p.unaPorArea) { · una por área }
+              @if (p.descuentaAlTerminar) { · al terminar el envase }
             </span>
             @if (p.lotes?.length) {
               <div class="lotes">

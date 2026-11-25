@@ -12,7 +12,7 @@
 
   <form class="tarjeta formulario" (ngSubmit)="guardar()">
     <label>Producto
-      <ng-select [items]="productos" bindValue="idProducto" bindLabel="nombre"
+      <ng-select [items]="listaProductos" bindValue="idProducto" bindLabel="nombre"
                  [(ngModel)]="form.idProducto" name="idProducto"
                  (ngModelChange)="productoCambio()"
                  placeholder="Elegir producto" [clearable]="false"></ng-select>
@@ -34,7 +34,7 @@
 
       <label>Cantidad
         <input [(ngModel)]="form.cantidad" name="cantidad" type="number" min="1" step="1"
-               inputmode="decimal">
+               inputmode="decimal" [disabled]="esProductoTerminado">
       </label>
     </div>
 
@@ -51,8 +51,14 @@
              placeholder="Se rompió el rollo al instalarlo">
     </label>
 
-    @if (esCostal) {
-      <p class="nota">El costal terminado descuenta un costal de detergente (RN18).</p>
+    @if (esProductoTerminado) {
+      <p class="nota">
+        Se terminó el envase: descuenta una unidad del lote elegido. Solo aparecen
+        los productos marcados para descontar al terminar (RN18).
+      </p>
+      @if (!productosTerminados.length) {
+        <p class="nota alerta">Ningún producto está marcado para descontar al terminar el envase.</p>
+      }
     }
 
     @if (form.idProducto && !cargandoLotes && lotes.length === 0) {

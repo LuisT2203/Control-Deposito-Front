@@ -19,7 +19,7 @@ const TIPOS: Record<TipoMovimiento, string> = {
 const MOTIVOS: Record<MotivoBaja, string> = {
   VENCIMIENTO: 'vencido',
   DANO: 'roto',
-  COSTAL_TERMINADO: 'costal terminado',
+  PRODUCTO_TERMINADO: 'producto terminado',
   OTRO: 'otro'
 };
 

@@ -6,7 +6,7 @@ export type TipoMovimiento =
   | 'AJUSTE_MAS'
   | 'AJUSTE_MENOS';
 
-export type MotivoBaja = 'VENCIMIENTO' | 'DANO' | 'COSTAL_TERMINADO' | 'OTRO';
+export type MotivoBaja = 'VENCIMIENTO' | 'DANO' | 'PRODUCTO_TERMINADO' | 'OTRO';
 
 export interface Movimiento {
   idMovimiento: number;
