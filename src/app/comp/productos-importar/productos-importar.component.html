@@ -2,7 +2,7 @@
   <header class="cabecera">
     <div>
       <p class="eyebrow">Solo la administradora</p>
-      <h1>Productos por Excel</h1>
+      <h1>Alta de productos nuevos</h1>
       <p class="ayuda">
         Cada fila crea un producto nuevo con su stock inicial: cantidad, costo y vencimiento.
         El ingreso queda con la fecha de hoy y su lote de apertura.
@@ -13,6 +13,12 @@
       {{ descargando ? 'Generando…' : 'Descargar plantilla' }}
     </button>
   </header>
+
+  <p class="nota">
+    Esto da de alta productos que todavía no existen. Si querés cargar el stock de los
+    productos que ya están en el catálogo, usá
+    <a routerLink="/inventario-inicial">Inventario inicial</a>.
+  </p>
 
   @if (resultado) {
     <div class="tarjeta exito">

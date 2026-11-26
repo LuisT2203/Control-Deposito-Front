@@ -14,6 +14,12 @@
     </button>
   </header>
 
+  <p class="nota">
+    La plantilla trae los productos del catálogo: completá solo las filas con stock real.
+    Si falta un producto, dalo de alta primero en
+    <a routerLink="/productos/importar">Alta de productos nuevos</a>.
+  </p>
+
   @if (resultado) {
     <div class="tarjeta exito">
       <h2>Inventario inicial cargado</h2>
