@@ -71,6 +71,11 @@ export class AppComponent {
     return this.auth.isLoggedIn();
   }
 
+  /** El login va a pantalla completa: sin el ancho de lectura del resto. */
+  get esLogin(): boolean {
+    return this.router.url.startsWith('/login');
+  }
+
   get nombre(): string {
     const usuario = this.auth.getUsuario() ?? '';
     return usuario.charAt(0).toUpperCase() + usuario.slice(1);

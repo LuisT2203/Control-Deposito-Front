@@ -291,6 +291,12 @@
   padding: clamp(18px, 4vw, 36px) clamp(14px, 3vw, 32px) 60px;
 }
 
+/* El login ocupa toda la ventana: el degradé llega a los bordes. */
+.contenido.pantalla-completa {
+  width: 100%;
+  padding: 0;
+}
+
 @media (min-width: 480px) {
   .quien {
     display: inline;
