@@ -17,8 +17,8 @@ export class UsuarioService {
     return this.http.get<Usuario[]>(`${this.baseURL}/listar`);
   }
 
-  crear(usuario: string, clave: string): Observable<Usuario> {
-    return this.http.post<Usuario>(`${this.baseURL}/crear`, { usuario, clave });
+  crear(usuario: string, clave: string, rol: string): Observable<Usuario> {
+    return this.http.post<Usuario>(`${this.baseURL}/crear`, { usuario, clave, rol });
   }
 
   cambiarEstado(id: number, estado: boolean): Observable<Usuario> {

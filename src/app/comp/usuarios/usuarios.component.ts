@@ -16,6 +16,7 @@ export class UsuariosComponent implements OnInit {
   usuarios: Usuario[] = [];
   nuevoUsuario = '';
   nuevaClave = '';
+  nuevoRol: 'USER' | 'ADMIN' = 'USER';
   claves: Record<number, string> = {};
   error = '';
   aviso = '';
@@ -56,11 +57,12 @@ export class UsuariosComponent implements OnInit {
       return;
     }
     this.guardandoCrear = true;
-    this.usuariosService.crear(this.nuevoUsuario.trim(), this.nuevaClave).subscribe({
+    this.usuariosService.crear(this.nuevoUsuario.trim(), this.nuevaClave, this.nuevoRol).subscribe({
       next: (u) => {
         this.guardandoCrear = false;
         this.nuevoUsuario = '';
         this.nuevaClave = '';
+        this.nuevoRol = 'USER';
         this.aviso = `Usuario ${u.usuario} creado.`;
         this.toast.mostrar(this.aviso);
         this.cargar();

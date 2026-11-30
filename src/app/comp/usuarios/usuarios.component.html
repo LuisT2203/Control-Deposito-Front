@@ -1,6 +1,6 @@
 <div class="contenedor">
   <h1>Usuarios</h1>
-  <p class="mute">Todos entran con acceso total. Desactivar corta el acceso de inmediato, incluso con sesión abierta.</p>
+  <p class="mute">Los ADMIN tienen acceso total; los USER registran entregas, devoluciones y bajas. Desactivar corta el acceso de inmediato, incluso con sesión abierta.</p>
 
   @if (error) {
     <div class="error">{{ error }}</div>
@@ -18,17 +18,24 @@
       <label>Clave (mínimo 10 caracteres)
         <input [(ngModel)]="nuevaClave" name="nuevaClave" type="password" placeholder="••••••••••" autocomplete="new-password">
       </label>
+      <label>Rol
+        <select [(ngModel)]="nuevoRol" name="nuevoRol">
+          <option value="USER">USER · entregas, devoluciones y bajas</option>
+          <option value="ADMIN">ADMIN · todo, incluidos ajustes y usuarios</option>
+        </select>
+      </label>
     </div>
     <button class="grande primario" (click)="crear()" [disabled]="guardandoCrear">{{ guardandoCrear ? 'Creando…' : 'Crear usuario' }}</button>
   </div>
 
   <div class="tarjeta tabla">
     <table>
-      <thead><tr><th>Usuario</th><th>Estado</th><th>Nueva clave</th><th></th></tr></thead>
+      <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Nueva clave</th><th></th></tr></thead>
       <tbody>
         @for (u of usuarios; track u.id) {
           <tr>
             <td class="nw"><b>{{ u.usuario }}</b>@if (esYo(u)) { <small class="mute"> (tú)</small> }@if (u.debeCambiarClave) { <small class="mute"> · clave temporal</small> }</td>
+            <td class="nw">{{ u.rol }}</td>
             <td class="nw {{ u.estado ? 'ok' : 'mal' }}">{{ u.estado ? 'Activo' : 'Inactivo' }}</td>
             <td>
               <input [(ngModel)]="claves[u.id!]" [name]="'clave' + u.id" type="password" placeholder="Mínimo 10" autocomplete="new-password">
