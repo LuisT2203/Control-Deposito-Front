@@ -66,3 +66,21 @@ form {
   width: 100%;
   margin-top: 4px;
 }
+
+/* Cartel que solo se compila en la demo. */
+.demo {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: #fdf3e4;
+  border: 1px solid #f0dcbd;
+  border-radius: 10px;
+  color: #8a4a07;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.demo strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 2px;
+}

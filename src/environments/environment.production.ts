@@ -1,5 +1,6 @@
-export const environment = {
-  // Lo reemplaza el Dockerfile con el valor del argumento API_URL
-  // (ej: https://api.tu-dominio). No poner secretos acá: esto viaja al navegador.
-  API_URL: '__API_URL__'
+﻿export const environment = {
+  // Los reemplaza el Dockerfile con los argumentos API_URL y DEMO.
+  // No poner secretos acá: esto viaja al navegador.
+  API_URL: '__API_URL__',
+  DEMO: '__DEMO__'
 };
