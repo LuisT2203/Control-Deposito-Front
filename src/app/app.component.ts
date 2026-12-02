@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { environment } from '../environments/environment';
 import { AuthService } from './service/auth.service';
 
 interface Seccion {
@@ -10,6 +11,8 @@ interface Seccion {
   admin?: boolean;
   /** Acceso que lleva a una pantalla existente, sin resaltarse solo. */
   alias?: boolean;
+  /** Se oculta en la demo: los usuarios son fijos. */
+  soloFueraDeDemo?: boolean;
 }
 
 interface Grupo {
@@ -54,8 +57,8 @@ export class AppComponent {
         { label: 'Períodos', ruta: '/periodos', icono: 'calendario' },
         { label: 'Consolidado', ruta: '/consolidado', icono: 'grafico', admin: true },
         { label: 'Inventario inicial', ruta: '/inventario-inicial', icono: 'entrada', admin: true },
-        { label: 'Usuarios', ruta: '/usuarios', icono: 'usuarios', admin: true },
-        { label: 'Cambiar clave', ruta: '/clave', icono: 'llave' }
+        { label: 'Usuarios', ruta: '/usuarios', icono: 'usuarios', admin: true, soloFueraDeDemo: true },
+        { label: 'Cambiar clave', ruta: '/clave', icono: 'llave', soloFueraDeDemo: true }
       ]
     }
   ];
@@ -85,7 +88,9 @@ export class AppComponent {
     return this.grupos
       .map(grupo => ({
         titulo: grupo.titulo,
-        secciones: grupo.secciones.filter(seccion => !seccion.admin || this.auth.esAdmin())
+        secciones: grupo.secciones.filter(seccion =>
+          (!seccion.admin || this.auth.esAdmin())
+          && (!seccion.soloFueraDeDemo || !environment.DEMO))
       }))
       .filter(grupo => grupo.secciones.length > 0);
   }

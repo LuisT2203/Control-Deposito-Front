@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './admin.guard';
 import { authGuard } from './auth.guard';
+import { demoGuard } from './demo.guard';
 import { AreasComponent } from './comp/areas/areas.component';
 import { AreaFormComponent } from './comp/area-form/area-form.component';
 import { AjustesComponent } from './comp/ajustes/ajustes.component';
@@ -24,7 +25,7 @@ import { UsuariosComponent } from './comp/usuarios/usuarios.component';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: 'login', component: LoginComponent },
-  { path: 'clave', component: CambiarClaveComponent, canActivate: [authGuard] },
+  { path: 'clave', component: CambiarClaveComponent, canActivate: [authGuard, demoGuard] },
   { path: 'inicio', component: InicioComponent, canActivate: [authGuard] },
   { path: 'productos', component: ProductosComponent, canActivate: [authGuard] },
   { path: 'productos/importar', component: ProductosImportarComponent, canActivate: [authGuard, adminGuard] },
@@ -43,6 +44,6 @@ export const routes: Routes = [
   { path: 'periodos', component: PeriodosComponent, canActivate: [authGuard] },
   { path: 'ajustes', component: AjustesComponent, canActivate: [authGuard, adminGuard] },
   { path: 'consolidado', component: ConsolidadoComponent, canActivate: [authGuard, adminGuard] },
-  { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
+  { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard, demoGuard] },
   { path: '**', redirectTo: 'inicio' }
 ];
