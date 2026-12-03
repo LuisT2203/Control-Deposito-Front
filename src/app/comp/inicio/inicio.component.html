@@ -195,14 +195,16 @@
         <span class="meta">el conteo real, una sola vez</span>
       </a>
 
-      <a class="tile" routerLink="/usuarios">
-        <span class="icono" aria-hidden="true">
-          <svg class="ic"><use href="#i-usuarios"></use></svg>
-        </span>
-        <span class="rotulo">Usuarios</span>
-        <span class="numero">{{ usuarios }}</span>
-        <span class="meta">personas con acceso</span>
-      </a>
+      @if (!demo) {
+        <a class="tile" routerLink="/usuarios">
+          <span class="icono" aria-hidden="true">
+            <svg class="ic"><use href="#i-usuarios"></use></svg>
+          </span>
+          <span class="rotulo">Usuarios</span>
+          <span class="numero">{{ usuarios }}</span>
+          <span class="meta">personas con acceso</span>
+        </a>
+      }
     }
   </div>
 

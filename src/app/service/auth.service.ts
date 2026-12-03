@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { apiUrl } from '../api-url';
 import { AuthResponse } from '../model/auth';
 import { Usuario } from '../model/usuario';
@@ -67,8 +68,14 @@ export class AuthService {
     return localStorage.getItem('inv_refresh');
   }
 
-  /** El servidor exige el cambio al primer ingreso o después de un reseteo (RNF04). */
+  /**
+   * El servidor exige el cambio al primer ingreso o después de un reseteo (RNF04).
+   * En la demo no: la cuenta es compartida y las claves son fijas.
+   */
   debeCambiarClave(): boolean {
+    if (environment.DEMO) {
+      return false;
+    }
     return localStorage.getItem('inv_cambiar_clave') === '1';
   }
 

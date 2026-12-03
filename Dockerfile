@@ -7,7 +7,7 @@ ARG DEMO=false
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN sed -i "s|__API_URL__|${API_URL}|g; s|__DEMO__|${DEMO}|g" src/environments/environment.production.ts \
+RUN sed -i "s|__API_URL__|${API_URL}|g; s|DEMO: false|DEMO: ${DEMO}|g" src/environments/environment.production.ts \
   && npx ng build --configuration production
 
 # Etapa 2: Nginx solo para servir estáticos + cabeceras de seguridad

@@ -47,7 +47,11 @@
       <span class="rol" [class.user]="!auth.esAdmin()">
         <span class="punto" aria-hidden="true"></span>{{ auth.esAdmin() ? 'ADMIN' : 'USER' }}
       </span>
-      <a class="quien" routerLink="/clave" title="Cambiar mi clave">{{ nombre }}</a>
+      @if (demo) {
+        <span class="quien">{{ nombre }}</span>
+      } @else {
+        <a class="quien" routerLink="/clave" title="Cambiar mi clave">{{ nombre }}</a>
+      }
       <button class="salir" type="button" (click)="salir()">Salir</button>
       @if (!auth.debeCambiarClave()) {
         <button class="boton-menu" type="button" #botonMenu (click)="abrirMenu()"
@@ -90,7 +94,9 @@
         <p class="eyebrow">Sesión</p>
         <p class="hoja-meta">Estás como <strong>{{ nombre }}</strong> · {{ auth.esAdmin() ? 'ADMIN' : 'USER' }}</p>
         <div class="hoja-acciones">
-          <a class="secundario" routerLink="/clave" (click)="cerrarMenu()">Cambiar clave</a>
+          @if (!demo) {
+            <a class="secundario" routerLink="/clave" (click)="cerrarMenu()">Cambiar clave</a>
+          }
           <button class="secundario" type="button" (click)="salir()">Salir</button>
         </div>
       </div>

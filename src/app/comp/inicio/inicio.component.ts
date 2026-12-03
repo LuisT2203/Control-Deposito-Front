@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { Alertas } from '../../model/alerta';
 import { Movimiento, MotivoBaja, TipoMovimiento } from '../../model/movimiento';
 import { AlertaService } from '../../service/alerta.service';
@@ -56,6 +57,11 @@ export class InicioComponent implements OnInit {
 
   get admin(): boolean {
     return this.auth.esAdmin();
+  }
+
+  /** En la demo no se administran usuarios. */
+  get demo(): boolean {
+    return environment.DEMO;
   }
 
   get nombre(): string {

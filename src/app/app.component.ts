@@ -74,6 +74,11 @@ export class AppComponent {
     return this.auth.isLoggedIn();
   }
 
+  /** En la demo la cuenta es compartida: sin administración de usuarios ni claves. */
+  get demo(): boolean {
+    return environment.DEMO;
+  }
+
   /** El login va a pantalla completa: sin el ancho de lectura del resto. */
   get esLogin(): boolean {
     return this.router.url.startsWith('/login');
